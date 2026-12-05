@@ -37,6 +37,8 @@
 "keykey.general.completionsHint" = "在仓颉和速成中，输入“竹”也会列出“我”（竹手戈），就像输入“竹*”一样。字根完全相同的字仍排在最前面，空格键照样输入它们；其余的字可用方向键或 Page Down 翻页查看。";
 "keykey.general.strokeConfirmation" = "以空格键确认字根";
 "keykey.general.strokeConfirmationHint" = "在速成、以及使用通配符（*）的仓颉中，字根还没输完就会出现候选字，此时空格键会直接翻到下一页，而不是确认你输入的字根。开启后，第一次按空格键只确认字根并停留在第 1 页；再按一次空格键才翻页，或直接按 1–9 选字。普通仓颉只在开启“显示字根开头相同的字”时受影响。";
+"keykey.general.ambiguousCodeSpaceHold" = "重码时，空格键先不出字（微软仓颉习惯）";
+"keykey.general.ambiguousCodeSpaceHoldHint" = "普通仓颉的编码对应多于一个字时，第一次按空格键不会输出第一个字，只会停在候选字窗口；再按 1–9 选字，或再按一次空格键输出第一个字。只对应一个字时，空格键照样直接出字。";
 "keykey.general.adaptiveCandidateOrder" = "依选字习惯调整候选字顺序";
 "keykey.general.adaptiveCandidateOrderHint" = "适用于仓颉、速成、注音与联想词。每个候选字列表各自独立学习：在同一个列表内，你确认次数较多的候选字排在前面；确认次数相同时，保持原本的顺序。含万用字元的仓颉码与完整的码分开学习；联想词学到的内容由仓颉、速成与注音共用。拼音的候选字顺序与以往完全相同，没有改变。关闭后会显示原本的顺序（五代与拼音使用内建排序，三代与注音使用原本的 Yahoo! KeyKey 顺序），同时全部暂停计次，但不会清除已经学到的内容。";
 "keykey.general.language" = "语言";

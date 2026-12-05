@@ -33,6 +33,18 @@ enum KeyEventPolicy {
         enabled && autoCompletedCode && !alreadyConfirmed
     }
 
+    /// Whether this Space press should only hold the candidate list open on an ambiguous 倉頡 code
+    /// instead of committing its first candidate (issue #189, the Microsoft 倉頡 habit).
+    ///
+    /// With the option on, the FIRST Space of a plain 倉頡 code that matches more than one character
+    /// is swallowed — the list is already on screen, and the user picks with 1–9 or a second Space,
+    /// which behave as before. A code with exactly one match still commits on the first Space.
+    /// Shares the issue-#61 `alreadyConfirmed` flag, so at most one Space per composition is held.
+    static func spaceHoldsAmbiguousCode(enabled: Bool, plainCangjie: Bool, exactMatchCount: Int,
+                                        alreadyConfirmed: Bool) -> Bool {
+        enabled && plainCangjie && exactMatchCount > 1 && !alreadyConfirmed
+    }
+
     /// U+3000 IDEOGRAPHIC SPACE — the full-width space (全形空白), one Chinese character wide.
     static let fullWidthSpace = "\u{3000}"
 

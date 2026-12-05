@@ -38,7 +38,9 @@ final class InputController: IMKInputController {
     // Stroke confirmation for the active composition (issue #61). Only consulted when
     // Preferences.strokeConfirmationEnabled and the composition is auto-completed (速成, or 倉頡
     // with a `*` wildcard): until the user has pressed Space once, Space confirms the strokes
-    // rather than paging. Reset alongside candidatePage whenever the composition itself changes.
+    // rather than paging. Also set by the first Space held on an ambiguous 倉頡 code (issue #189,
+    // Preferences.ambiguousCodeSpaceHoldEnabled). Reset alongside candidatePage whenever the
+    // composition itself changes.
     private var strokeConfirmed = false
     // Associated phrases (聯想) offered after committing a single character; empty when not in
     // association mode. Paged with `candidatePage`, shown in the same numbered candidate window.
@@ -686,6 +688,19 @@ final class InputController: IMKInputController {
                KeyEventPolicy.spaceConfirmsStroke(enabled: Preferences.strokeConfirmationEnabled,
                                                   autoCompletedCode: isAutoCompletedComposition,
                                                   alreadyConfirmed: strokeConfirmed) {
+                strokeConfirmed = true
+                return true
+            }
+            // 重碼時按空白鍵才選字 (issue #189): the Microsoft 倉頡 habit. When the option is on and a
+            // plain 倉頡 code matches more than one character, the first Space only holds the list
+            // that is already on screen; 1–9 or a second Space then pick as they always have. A code
+            // with one match falls through and commits on this Space as before.
+            if event.keyCode == 49,
+               KeyEventPolicy.spaceHoldsAmbiguousCode(enabled: Preferences.ambiguousCodeSpaceHoldEnabled,
+                                                      plainCangjie: engine is CangjieEngine
+                                                          && !engine.composingText.contains("*"),
+                                                      exactMatchCount: engine.exactCandidateCount,
+                                                      alreadyConfirmed: strokeConfirmed) {
                 strokeConfirmed = true
                 return true
             }
