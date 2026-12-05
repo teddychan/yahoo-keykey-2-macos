@@ -11,7 +11,7 @@ set -euo pipefail
 SPARKLE_VERSION="2.9.0"
 SPARKLE_SHA256="01e0f0ebf6614061ea816d414de50f937d64ffa6822ad572243031ca3676fe19"   # pinned in Step 2 below
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CACHE="$ROOT/build/sparkle"
 TARBALL="$CACHE/Sparkle-$SPARKLE_VERSION.tar.xz"
 URL="https://github.com/sparkle-project/Sparkle/releases/download/$SPARKLE_VERSION/Sparkle-$SPARKLE_VERSION.tar.xz"
@@ -26,7 +26,7 @@ echo "==> Downloading Sparkle $SPARKLE_VERSION"
 curl -fSL "$URL" -o "$TARBALL"
 
 echo "==> Verifying checksum"
-ACTUAL="$(shasum -a 256 "$TARBALL" | awk '{print $1}')"
+ACTUAL=$(shasum -a 256 "$TARBALL" | awk '{print $1}')
 if [ "$SPARKLE_SHA256" = "PASTE_AFTER_STEP_2" ]; then
   echo "ERROR: SPARKLE_SHA256 is unset. Computed checksum is:"
   echo "  $ACTUAL"

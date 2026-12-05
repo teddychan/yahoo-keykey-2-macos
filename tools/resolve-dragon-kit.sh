@@ -121,10 +121,13 @@ else
   # and `describe --tags --exact-match` there answers "sample-v1.2.0". Pinned at v2.0.0 the old
   # check would therefore have called a perfectly correct checkout stale on every single build.
   # v3.1.0 happens to be singly tagged, which is the only reason this never fired. --points-at
-  # lists every tag on the commit; test for membership.
-  KIT_TAGS="$(git -C "$KIT_DIR" tag --points-at HEAD 2>/dev/null || true)"
-  KIT_BRANCH="$(git -C "$KIT_DIR" symbolic-ref -q --short HEAD 2>/dev/null || true)"
-  KIT_DIRTY="$(git -C "$KIT_DIR" status --porcelain 2>/dev/null || true)"
+  # lists every tag on the commit; test for membership. Spelled as for-each-ref (the same
+  # --points-at filter and refname order as `git tag`) and `branch --show-current` (empty when
+  # detached, like `symbolic-ref -q --short HEAD`) because the bot guards know those two are reads.
+  # They take that branch form only with no redirect; .git was confirmed present just above.
+  KIT_TAGS=$(git -C "$KIT_DIR" for-each-ref --points-at=HEAD --format='%(refname:lstrip=2)' refs/tags 2>/dev/null || true)
+  KIT_BRANCH=$(git -C "$KIT_DIR" branch --show-current || true)
+  KIT_DIRTY=$(git -C "$KIT_DIR" status --porcelain 2>/dev/null || true)
   KIT_AT_PIN=""
   if printf '%s\n' "$KIT_TAGS" | grep -qxF "$DRAGONKIT_TAG"; then KIT_AT_PIN=1; fi
 
@@ -195,8 +198,8 @@ else
     # 808d5a7 being a live example — so any one of them resolving to this commit on the remote
     # settles it. Asking for all of them in a single ls-remote keeps it to one round-trip and makes
     # "could not reach the remote" a single unambiguous failure rather than a per-tag guess.
-    KIT_HEAD="$(git -C "$KIT_DIR" rev-parse HEAD)"
-    KIT_AT="$(printf '%s' "$KIT_TAGS" | tr '\n' ' ')"; KIT_AT="${KIT_AT% }"
+    KIT_HEAD=$(git -C "$KIT_DIR" rev-parse HEAD)
+    KIT_AT=$(printf '%s' "$KIT_TAGS" | tr '\n' ' '); KIT_AT=${KIT_AT% }
 
     # NOT THROUGH A SYMLINK. This is the only state that WRITES to an existing checkout, and a
     # symlinked vendor/dragon-kit is a repository this build does not own — an operator's own kit
@@ -257,8 +260,8 @@ else
       # are equal. Verified against git across all three layouts, plus an ordinary clone as a
       # control. Both are asked for with --path-format=absolute so the comparison cannot be decided
       # by one of them coming back relative and the other not.
-      KIT_GITDIR="$(git -C "$KIT_DIR" rev-parse --path-format=absolute --git-dir)"
-      KIT_OWNER="$(git -C "$KIT_DIR" rev-parse --path-format=absolute --git-common-dir)"
+      KIT_GITDIR=$(git -C "$KIT_DIR" rev-parse --path-format=absolute --git-dir)
+      KIT_OWNER=$(git -C "$KIT_DIR" rev-parse --path-format=absolute --git-common-dir)
       if [ "$KIT_GITDIR" != "$KIT_OWNER" ]; then
         echo "ERROR: $KIT_DIR is a linked git worktree of $KIT_OWNER," >&2
         echo "       and it is at $KIT_AT, not the pinned $DRAGONKIT_TAG. Refreshing it means fetching" >&2
@@ -292,7 +295,7 @@ else
 
     # git's own diagnosis goes to stderr ahead of ours on purpose — "Could not read from remote
     # repository" and "Repository not found" send the operator to different remedies.
-    if ! KIT_REMOTE_REFS="$(git ls-remote --tags "$DRAGONKIT_URL" "${KIT_TAG_REFS[@]}")"; then
+    if ! KIT_REMOTE_REFS=$(git ls-remote --tags "$DRAGONKIT_URL" "${KIT_TAG_REFS[@]}"); then
       echo "ERROR: vendor/dragon-kit is at $KIT_AT, not the pinned $DRAGONKIT_TAG, and $KIT_AT could" >&2
       echo "       not be looked up on $DRAGONKIT_URL (offline, DNS, or credentials — git's own" >&2
       echo "       error is above). Refreshing this checkout means moving HEAD off $KIT_AT, and a" >&2

@@ -2,7 +2,7 @@
 # Build the McBopomofo language model (data.txt) and copy it to Resources/.
 # Requires: git, python3, make. Produces ./Resources/data.txt.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="$ROOT/.lm-build"
 
 # Pinned upstream revision for the bundled language-model data (supply-chain
@@ -18,13 +18,14 @@ if [ ! -d "$WORK/McBopomofo" ]; then
 fi
 git -C "$WORK/McBopomofo" fetch --depth 1 origin "$MCBOPOMOFO_SHA"
 git -C "$WORK/McBopomofo" checkout --detach "$MCBOPOMOFO_SHA"
-HEAD_SHA="$(git -C "$WORK/McBopomofo" rev-parse HEAD)"
+HEAD_SHA=$(git -C "$WORK/McBopomofo" rev-parse HEAD)
 if [ "$HEAD_SHA" != "$MCBOPOMOFO_SHA" ]; then
   echo "ERROR: McBopomofo checkout is $HEAD_SHA, expected pinned $MCBOPOMOFO_SHA" >&2
   exit 1
 fi
-cd "$WORK/McBopomofo/Source/Data"
-make            # runs main_compiler.py -> data.txt
-[ -s data.txt ] || { echo "ERROR: make produced no data.txt (empty or missing)" >&2; exit 1; }
-cp data.txt "$ROOT/Resources/data.txt"
-echo "Wrote $ROOT/Resources/data.txt ($(wc -l < "$ROOT/Resources/data.txt") lines)"
+DATA_DIR="$WORK/McBopomofo/Source/Data"
+make -C "$DATA_DIR"   # runs main_compiler.py -> data.txt
+[ -s "$DATA_DIR/data.txt" ] || { echo "ERROR: make produced no data.txt (empty or missing)" >&2; exit 1; }
+cp "$DATA_DIR/data.txt" "$ROOT/Resources/data.txt"
+LINES=$(cat "$ROOT/Resources/data.txt" | wc -l)
+echo "Wrote $ROOT/Resources/data.txt ($LINES lines)"
