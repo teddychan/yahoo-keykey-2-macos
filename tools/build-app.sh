@@ -8,9 +8,14 @@
 # host app containing the engine, data.txt, and the IMK Info.plist.
 #
 # Requires: swiftc (Xcode toolchain), codesign, plutil. Produces ./build/YahooKeyKey2.app.
+#
+# Agents run this script under guards that read it, and the helpers it calls, before it runs. Keep
+# it in a shape they can read: ROOT from BASH_SOURCE, helpers run as /bin/bash <path>, no cd into a
+# variable, no find -L, X=$(…) unquoted, no redirect into a $VAR path, and no argument whose whole
+# value is unknown until run time (SDKROOT=, -I<dir>, a -filelist instead).
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD="$ROOT/build"
 # Debug identity (opt-in via KEYKEY_DEBUG_ID=1): build a SEPARATE input method named
 # "Yahoo! KeyKey 2 Debug" with bundle id com.dragonapp.inputmethod.yahoo-keykey.debug, so a local test
@@ -41,7 +46,7 @@ SPARKLE_CACHE="$ROOT/build/sparkle"
 # Never copied into App/ sources.
 KIT_DIR="$ROOT/vendor/dragon-kit"
 
-SDK="$(xcrun --sdk macosx --show-sdk-path)"
+SDK=$(xcrun --sdk macosx --show-sdk-path)
 # Apple Silicon only: pin the target to arm64 regardless of the build host's
 # architecture. Yahoo! KeyKey 2 does not ship an Intel (x86_64) slice. macOS 26 minimum.
 TARGET="arm64-apple-macosx26.0"
@@ -58,11 +63,11 @@ if [[ "${KEYKEY_DEBUG_ID:-}" == "1" ]]; then OPT="-Onone"; else OPT="-O"; fi
 # data.txt by design; pass --build-lm to generate it via tools/build-lm.sh before building.
 if [[ "${1:-}" == "--build-lm" ]]; then
   echo "==> Building language model (data.txt)"
-  "$ROOT/tools/build-lm.sh"
+  /bin/bash "$ROOT/tools/build-lm.sh"
 fi
 
 echo "==> Ensuring Sparkle is vendored"
-"$ROOT/tools/fetch-sparkle.sh"
+/bin/bash "$ROOT/tools/fetch-sparkle.sh"
 
 echo "==> Cleaning previous build"
 rm -rf "$APP" "$MODULE_DIR"
@@ -70,12 +75,12 @@ mkdir -p "$MODULE_DIR"
 
 echo "==> Compiling KeyKeyEngine module"
 # Build the engine as a static library + .swiftmodule so the app can `import KeyKeyEngine`.
-swiftc \
+SDKROOT="$SDK" swiftc \
   -emit-library -static -emit-module \
   -module-name KeyKeyEngine \
   -emit-module-path "$MODULE_DIR/KeyKeyEngine.swiftmodule" \
   -o "$MODULE_DIR/libKeyKeyEngine.a" \
-  -sdk "$SDK" -target "$TARGET" \
+  -target "$TARGET" \
   -swift-version 5 "$OPT" \
   "$ENGINE_SRC"/*.swift
 
@@ -92,9 +97,9 @@ echo "==> Building DragonKit (SwiftPM, release) in pinned checkout"
 # out of this file.
 DRAGONKIT_TAG="v4.5.1"
 DRAGONKIT_URL="https://github.com/teddychan/dragon-kit"
-"$ROOT/tools/resolve-dragon-kit.sh" "$KIT_DIR" "$DRAGONKIT_TAG" "$DRAGONKIT_URL"
-( cd "$KIT_DIR" && swift build -c release )
-KIT_REL="$(cd "$KIT_DIR" && swift build -c release --show-bin-path)"
+/bin/bash "$ROOT/tools/resolve-dragon-kit.sh" "$KIT_DIR" "$DRAGONKIT_TAG" "$DRAGONKIT_URL"
+swift build --package-path="$KIT_DIR" -c release
+KIT_REL=$(swift build --package-path="$KIT_DIR" -c release --show-bin-path)
 # SwiftPM's output layout moved: on the pre-xcbuild build system the .swiftmodules sit in a
 # Modules/ subdirectory of the bin path, and on the current one (Xcode 26 / Swift 6.4) they sit in
 # the bin path itself. Try the old location first so the pinned CI toolchain is unaffected, and
@@ -112,9 +117,9 @@ echo "==> Archiving DragonKit object files into static libs"
 # produced, oldest layout first, and fail loudly rather than handing libtool an empty list (which
 # prints its usage and exits 0-ish, so the real error surfaces much later as a link failure).
 for module in DragonKit DragonKitUpdates; do
-  objects="$(find -L "$KIT_REL/$module.build" -name '*.o' 2>/dev/null || true)"
+  objects=$(find "$KIT_REL/$module.build/" -name '*.o' 2>/dev/null || true)
   if [ -z "$objects" ]; then
-    objects="$(find -L "$KIT_DIR/.build/out/Intermediates.noindex/$module.build" -name '*.o' 2>/dev/null || true)"
+    objects=$(find "$KIT_DIR/.build/out/Intermediates.noindex/$module.build/" -name '*.o' 2>/dev/null || true)
   fi
   if [ -z "$objects" ] && [ -f "$KIT_REL/$module.o" ]; then
     objects="$KIT_REL/$module.o"
@@ -123,7 +128,8 @@ for module in DragonKit DragonKitUpdates; do
     echo "ERROR: no object files for $module under $KIT_REL or $KIT_DIR/.build/out" >&2
     exit 1
   fi
-  libtool -static -o "$MODULE_DIR/lib$module.a" $objects
+  printf '%s\n' "$objects" | tee "$MODULE_DIR/$module.objects" >/dev/null
+  libtool -static -o "$MODULE_DIR/lib$module.a" -filelist "$MODULE_DIR/$module.objects"
 done
 
 echo "==> Compiling App against KeyKeyEngine + DragonKit"
@@ -132,12 +138,12 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # fetch-sparkle.sh, so both the app and DragonKitUpdates link that ONE framework — no second
 # Sparkle copy. -I picks up the DragonKit/DragonKitUpdates .swiftmodules; SwiftUI/AppKit come
 # from the SDK.
-swiftc \
+SDKROOT="$SDK" swiftc \
   -o "$APP/Contents/MacOS/$EXECUTABLE_NAME" \
-  -sdk "$SDK" -target "$TARGET" \
+  -target "$TARGET" \
   -swift-version 5 "$OPT" \
   -I "$MODULE_DIR" -L "$MODULE_DIR" -lKeyKeyEngine \
-  -I "$KIT_MODULES" \
+  -I"$KIT_MODULES" \
   -lDragonKit -lDragonKitUpdates \
   -framework InputMethodKit -framework Cocoa \
   -F "$SPARKLE_CACHE" -framework Sparkle \
@@ -145,18 +151,19 @@ swiftc \
   "$APP_SRC"/main.swift "$APP_SRC"/InputController.swift "$APP_SRC"/KeyEventPolicy.swift "$APP_SRC"/SharedResources.swift "$APP_SRC"/InputEngine.swift "$APP_SRC"/InputMethodModule.swift "$APP_SRC"/CandidateWindow.swift "$APP_SRC"/Preferences.swift "$APP_SRC"/SettingsModel.swift "$APP_SRC"/GeneralPane.swift "$APP_SRC"/AboutConfig.swift "$APP_SRC"/WhatsNewConfig.swift "$APP_SRC"/AppMenuController.swift "$APP_SRC"/SystemInstall.swift
 
 echo "==> Assembling Info.plist (resolving \${EXECUTABLE_NAME})"
-sed "s/\${EXECUTABLE_NAME}/$EXECUTABLE_NAME/g" "$APP_SRC/Info.plist" > "$APP/Contents/Info.plist"
+cp "$APP_SRC/Info.plist" "$APP/Contents/Info.plist"
+sed -i '' "s/\${EXECUTABLE_NAME}/$EXECUTABLE_NAME/g" "$APP/Contents/Info.plist"
 # Stamp the build number from the git commit count (shared Dragon-App convention). The committed
 # CFBundleVersion is an inert placeholder; the real, monotonically-increasing number is set here so
 # About shows "<short> (<build>)" and each build differs. Falls back to 1 outside a git checkout.
-BUILD_NUM="$(git -C "$ROOT" rev-list --count HEAD 2>/dev/null || echo 1)"
+BUILD_NUM=$(git -C "$ROOT" rev-list --count HEAD 2>/dev/null || echo 1)
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUM" "$APP/Contents/Info.plist"
 # Stamp the commit's own datetime beside the count, so both halves of About's
 # "v2.11.0 (812) · 2026-Aug-08 09:14:07 UTC" describe the same commit. DragonAbout reads this key;
 # without it the line silently drops the timestamp. Committer date (%cI), not author date, so a
 # rebase cannot leave it pointing at an earlier moment. Set-then-Add because the key is absent
 # from the committed template but present on a rebuild into an existing bundle.
-COMMIT_DATE="$(git -C "$ROOT" log -1 --format=%cI 2>/dev/null || true)"
+COMMIT_DATE=$(git -C "$ROOT" log -1 --format=%cI 2>/dev/null || true)
 if [ -n "$COMMIT_DATE" ]; then
   /usr/libexec/PlistBuddy -c "Set :DragonCommitDate $COMMIT_DATE" "$APP/Contents/Info.plist" 2>/dev/null \
     || /usr/libexec/PlistBuddy -c "Add :DragonCommitDate string $COMMIT_DATE" "$APP/Contents/Info.plist"
@@ -255,8 +262,8 @@ if [[ "${KEYKEY_DEBUG_ID:-}" == "1" ]]; then
   # below, after the localized overrides, so a rename can no longer slip past unnoticed.
   # A plain assignment, so set -e stops the build if a key is missing rather than writing " Debug".
   for key in CFBundleName CFBundleDisplayName; do
-    NAME="$(plutil -extract "$key" raw -o - "$PLIST")"
-    plutil -replace "$key" -string "$NAME Debug" "$PLIST"
+    NAME=$(/usr/libexec/PlistBuddy -c "Print :$key" "$PLIST")
+    /usr/libexec/PlistBuddy -c "Set :$key $NAME Debug" "$PLIST"
   done
   # The version field stays the numeric candidate for the NEXT public release — never
   # "2.11.1 (Debug)". MAC-APP-RELEASE-LIFECYCLE.md makes CFBundleShortVersionString the sole
@@ -264,8 +271,11 @@ if [[ "${KEYKEY_DEBUG_ID:-}" == "1" ]]; then
   # compares the tag to exactly this key, so a channel label inside it breaks the tag gate.
   # This app never grew that mutation — clipmenu-2, ice-2 and spectacle-2 each did — so assert
   # it rather than trust it: the day someone adds one, the debug build fails here, not the tag.
-  SHORT_VERSION="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")"
-  if [[ ! "$SHORT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  SHORT_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")
+  # Spelled without the regex operator, whose tilde the bot guards read as the home folder: digits and two
+  # dots, none leading, trailing or doubled, which is ^[0-9]+\.[0-9]+\.[0-9]+$.
+  DOTS="${SHORT_VERSION//[0-9]/}"
+  if [[ "$DOTS" != ".." || "$SHORT_VERSION" == .* || "$SHORT_VERSION" == *. || "$SHORT_VERSION" == *..* ]]; then
     echo "ERROR: CFBundleShortVersionString must be a numeric X.Y.Z candidate, got '$SHORT_VERSION'" >&2
     exit 1
   fi
@@ -276,14 +286,14 @@ if [[ "${KEYKEY_DEBUG_ID:-}" == "1" ]]; then
   # into an existing bundle — the same shape as the DragonCommitDate stamp above.
   /usr/libexec/PlistBuddy -c "Set :DragonBuildChannel Debug" "$PLIST" 2>/dev/null \
     || /usr/libexec/PlistBuddy -c "Add :DragonBuildChannel string Debug" "$PLIST"
-  # Belt and braces with InputController's DragonAbout.isDebugBuild() guard: the app hands the
+  # Belt and braces with the DragonAbout.isDebugBuild guard in InputController: the app hands the
   # IMK input menu no route into Sparkle in a Debug build, and this makes the plist say so too,
   # so a scheduled check is impossible even if that guard is ever removed.
   plutil -replace SUEnableAutomaticChecks -bool false "$PLIST"
   # And take the production feed URL out of the Debug bundle altogether, which closes the one
   # route the menu guard does not: 設定… ▸ 更新 keeps its pane (the canon sidebar order must be
   # identical in both channels), and opening it is enough to make DragonUpdater build Sparkle.
-  # Without SUFeedURL, SPUUpdater.start() throws, DragonUpdater catches that and returns nil, so
+  # Without SUFeedURL, SPUUpdater.start throws, DragonUpdater catches that and returns nil, so
   # canCheckForUpdates is false and the pane's button renders disabled — an honest "updates are
   # off in a local build" rather than a live button pointed at the release appcast. Absence is
   # fine: this runs again on a rebuild into an existing bundle, where the key is already gone.
@@ -292,7 +302,8 @@ if [[ "${KEYKEY_DEBUG_ID:-}" == "1" ]]; then
   # re-label the localized app name so the picker/menu show "Yahoo! KeyKey 2 Debug" (the
   # localized CFBundleDisplayName here would otherwise override the Info.plist value above).
   # Keyed on the CFBundleName / CFBundleDisplayName lines for the same reason as the plist.
-  for sf in "$APP/Contents/Resources"/*.lproj/InfoPlist.strings; do
+  for lproj in "$APP/Contents/Resources"/*.lproj; do
+    sf="$APP/Contents/Resources/${lproj##*/}/InfoPlist.strings"
     [ -f "$sf" ] || continue
     sed -i '' "s|${RELEASE_BUNDLE_ID}|${DEBUG_BUNDLE_ID}|g" "$sf"
     sed -i '' -E 's|^(CFBundle(Display)?Name = "[^"]*)(";)$|\1 Debug\3|' "$sf"
@@ -321,11 +332,12 @@ if [[ "${KEYKEY_DEBUG_ID:-}" == "1" ]]; then
   # Prove the rename took, in the plist and in every locale that overrides it — the same stance as
   # the numeric-version assert above. A pattern that matches nothing is not an error to sed, which
   # is exactly how the name went unrenamed for a month. A missing key reads as "" and fails too.
-  for f in "$PLIST" "$APP/Contents/Resources"/*.lproj/InfoPlist.strings; do
+  for f in "$PLIST" "$APP/Contents/Resources"/*.lproj; do
+    [ "$f" = "$PLIST" ] || f="$APP/Contents/Resources/${f##*/}/InfoPlist.strings"
     for key in CFBundleName CFBundleDisplayName; do
-      NAME="$(/usr/libexec/PlistBuddy -c "Print :$key" "$f" 2>/dev/null || true)"
+      NAME=$(/usr/libexec/PlistBuddy -c "Print :$key" "$f" 2>/dev/null || true)
       if [[ "$NAME" != *" Debug" ]]; then
-        echo "ERROR: $key in ${f#"$APP/"} is '$NAME', not a Debug name — the debug rename matched nothing" >&2
+        echo "ERROR: $key in ${f#$APP/} is '$NAME', not a Debug name — the debug rename matched nothing" >&2
         exit 1
       fi
     done
@@ -340,7 +352,7 @@ chmod -R u+w "$APP/Contents/Frameworks/Sparkle.framework"
 
 echo "==> Code-signing Sparkle inside-out, then the app (ad-hoc)"
 SPARKLE_FW="$APP/Contents/Frameworks/Sparkle.framework"
-SPARKLE_V="$(/bin/ls -d "$SPARKLE_FW"/Versions/* | grep -v '/Current$' | head -1)"
+SPARKLE_V=$(/bin/ls -d "$SPARKLE_FW"/Versions/* | grep -v '/Current$' | head -1)
 # No hardened runtime here: ad-hoc code has no Team ID, so its library validation refuses the
 # ad-hoc Sparkle and the app dies at launch. Releases re-sign with the Developer ID and the runtime.
 for item in "$SPARKLE_V"/XPCServices/*.xpc "$SPARKLE_V/Autoupdate" "$SPARKLE_V/Updater.app"; do

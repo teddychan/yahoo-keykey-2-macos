@@ -10,14 +10,14 @@
 # to build-app.sh (e.g. --build-lm to regenerate data.txt first).
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEBUG_NAME="Yahoo KeyKey 2 Debug"
 SRC="$ROOT/build/${DEBUG_NAME}.app"
 DST="$HOME/Library/Input Methods/${DEBUG_NAME}.app"
 LSREG="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
 echo "==> Building debug-id app"
-KEYKEY_DEBUG_ID=1 "$ROOT/tools/build-app.sh" "$@"
+KEYKEY_DEBUG_ID=1 /bin/bash "$ROOT/tools/build-app.sh" "$@"
 
 # 設定… ▸ 一般 ▸ 為所有使用者安裝… on a Debug build moves it to /Library/Input Methods as root:wheel —
 # a second copy of the .debug id this script cannot remove, which macOS may keep launching instead of
