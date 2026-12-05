@@ -89,6 +89,7 @@ final class SettingsModelRestoreTests: XCTestCase {
             (\.codeHint, "codeHintEnabled", true),
             (\.zhuyinSmart, "zhuyinSmartEnabled", true),
             (\.strokeConfirmation, "strokeConfirmationEnabled", true),
+            (\.ambiguousCodeSpaceHold, "ambiguousCodeSpaceHoldEnabled", true),
             (\.completions, "completionsEnabled", true),
             (\.adaptiveCandidateOrder, "adaptiveCandidateOrderEnabled", false),
         ]
