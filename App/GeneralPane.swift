@@ -81,6 +81,8 @@ private struct GeneralPaneView: View {
                     .dragonAnnotation(LocalizedStringKey(L("keykey.general.completionsHint")))
                 Toggle(L("keykey.general.strokeConfirmation"), isOn: $model.strokeConfirmation)
                     .dragonAnnotation(LocalizedStringKey(L("keykey.general.strokeConfirmationHint")))
+                Toggle(L("keykey.general.ambiguousCodeSpaceHold"), isOn: $model.ambiguousCodeSpaceHold)
+                    .dragonAnnotation(LocalizedStringKey(L("keykey.general.ambiguousCodeSpaceHoldHint")))
                 // Governs every input method, not just the 倉頡版本 above it — hence the explicit
                 // 倉頡/速成/注音 list in the hint rather than a position that implies otherwise.
                 Toggle(L("keykey.general.adaptiveCandidateOrder"), isOn: $model.adaptiveCandidateOrder)

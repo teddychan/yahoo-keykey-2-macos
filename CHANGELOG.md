@@ -2,6 +2,10 @@
 
 A plain-language list of changes in each version, newest first.
 
+## Unreleased
+
+- Added an optional 倉頡 setting, 重碼時，空白鍵先不出字（微軟倉頡習慣）. When a code matches more than one character, the first Space keeps the candidate list open, and a number key or a second Space picks. A code with one match still types on Space. It stays off until you enable it.
+
 ## 2.20.1
 
 - Fixed boxed question marks in the Yahoo 速成 candidate list when using 三代倉頡.

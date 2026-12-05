@@ -37,6 +37,7 @@ enum Preferences {
         static let codeHintEnabled = "codeHintEnabled"
         static let associationSelectionTrigger = "associationSelectionTrigger"
         static let strokeConfirmationEnabled = "strokeConfirmationEnabled"
+        static let ambiguousCodeSpaceHoldEnabled = "ambiguousCodeSpaceHoldEnabled"
         static let completionsEnabled = "completionsEnabled"
         static let adaptiveCandidateOrderEnabled = "adaptiveCandidateOrderEnabled"
         static let zhuyinLayout = "zhuyinLayout"
@@ -60,6 +61,7 @@ enum Preferences {
             Key.codeHintEnabled: false,
             Key.associationSelectionTrigger: AssociationTrigger.number.rawValue,
             Key.strokeConfirmationEnabled: false,
+            Key.ambiguousCodeSpaceHoldEnabled: false,
             Key.completionsEnabled: false,
             Key.adaptiveCandidateOrderEnabled: true,
             Key.zhuyinLayout: ZhuyinLayout.dachen.rawValue,
@@ -127,6 +129,15 @@ enum Preferences {
     static var strokeConfirmationEnabled: Bool {
         get { UserDefaults.standard.bool(forKey: Key.strokeConfirmationEnabled) }
         set { UserDefaults.standard.set(newValue, forKey: Key.strokeConfirmationEnabled) }
+    }
+
+    // When true, a plain 倉頡 code that matches more than one character needs one Space press
+    // before Space commits: the first Space only holds the candidate list, and 1–9 or a second
+    // Space pick (issue #189, the Microsoft 倉頡 habit). A code with one match still commits on
+    // Space. Off by default, so existing users see no change.
+    static var ambiguousCodeSpaceHoldEnabled: Bool {
+        get { UserDefaults.standard.bool(forKey: Key.ambiguousCodeSpaceHoldEnabled) }
+        set { UserDefaults.standard.set(newValue, forKey: Key.ambiguousCodeSpaceHoldEnabled) }
     }
 
     // When true, 倉頡 and 速成 list completions after the exact matches: typing 竹 also offers 我

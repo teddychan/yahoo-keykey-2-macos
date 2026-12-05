@@ -99,6 +99,14 @@ final class SettingsModel {
         set { Preferences.strokeConfirmationEnabled = newValue }
     }
 
+    var ambiguousCodeSpaceHold: Bool {
+        get {
+            _ = preferencesRevision
+            return Preferences.ambiguousCodeSpaceHoldEnabled
+        }
+        set { Preferences.ambiguousCodeSpaceHoldEnabled = newValue }
+    }
+
     // 顯示字根開頭相同的字: list 倉頡/速成 completions after the exact matches. A plain toggle; the
     // engines read Preferences live, so the next code typed picks it up.
     var completions: Bool {

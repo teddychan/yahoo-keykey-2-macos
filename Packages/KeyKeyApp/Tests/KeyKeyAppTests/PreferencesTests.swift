@@ -14,7 +14,8 @@ final class PreferencesTests: XCTestCase {
                     "outputSimplifiedEnabled", "cangjieVersion", "associationContinuationOnly",
                     "codeHintEnabled", "associationSelectionTrigger", "strokeConfirmationEnabled",
                     "adaptiveCandidateOrderEnabled", "zhuyinLayout", "zhuyinSmartEnabled",
-                    "shiftSpaceFullWidthSpaceEnabled", "completionsEnabled"] {
+                    "shiftSpaceFullWidthSpaceEnabled", "completionsEnabled",
+                    "ambiguousCodeSpaceHoldEnabled"] {
             defaults.removeObject(forKey: key)
         }
         super.tearDown()
@@ -83,6 +84,11 @@ final class PreferencesTests: XCTestCase {
         Preferences.strokeConfirmationEnabled = false
         XCTAssertFalse(Preferences.strokeConfirmationEnabled)
 
+        Preferences.ambiguousCodeSpaceHoldEnabled = true
+        XCTAssertTrue(Preferences.ambiguousCodeSpaceHoldEnabled)
+        Preferences.ambiguousCodeSpaceHoldEnabled = false
+        XCTAssertFalse(Preferences.ambiguousCodeSpaceHoldEnabled)
+
         Preferences.completionsEnabled = true
         XCTAssertTrue(Preferences.completionsEnabled)
         Preferences.completionsEnabled = false
@@ -104,6 +110,13 @@ final class PreferencesTests: XCTestCase {
     func testStrokeConfirmationDefaultsOffWhenAbsent() {
         defaults.removeObject(forKey: "strokeConfirmationEnabled")
         XCTAssertFalse(Preferences.strokeConfirmationEnabled)
+    }
+
+    // Issue #189: absent (never set) must read false, so Space keeps committing the first
+    // candidate of an ambiguous 倉頡 code until the user opts in.
+    func testAmbiguousCodeSpaceHoldDefaultsOffWhenAbsent() {
+        defaults.removeObject(forKey: "ambiguousCodeSpaceHoldEnabled")
+        XCTAssertFalse(Preferences.ambiguousCodeSpaceHoldEnabled)
     }
 
     // Absent (never set) must read false, so each code keeps offering only its own characters
@@ -194,7 +207,8 @@ final class PreferencesTests: XCTestCase {
                     "outputSimplifiedEnabled", "cangjieVersion", "associationContinuationOnly",
                     "codeHintEnabled", "associationSelectionTrigger", "strokeConfirmationEnabled",
                     "adaptiveCandidateOrderEnabled", "zhuyinLayout", "zhuyinSmartEnabled",
-                    "shiftSpaceFullWidthSpaceEnabled", "completionsEnabled"] {
+                    "shiftSpaceFullWidthSpaceEnabled", "completionsEnabled",
+                    "ambiguousCodeSpaceHoldEnabled"] {
             defaults.removeObject(forKey: key)
         }
         Preferences.registerDefaults()
@@ -204,6 +218,7 @@ final class PreferencesTests: XCTestCase {
         XCTAssertFalse(Preferences.associationContinuationOnly)
         XCTAssertFalse(Preferences.codeHintEnabled)
         XCTAssertFalse(Preferences.strokeConfirmationEnabled)
+        XCTAssertFalse(Preferences.ambiguousCodeSpaceHoldEnabled)
         // ON by default (issue #85): 2.13.0 must not change how an existing install ranks
         // candidates. Asserted HERE and not only via tearDown, because a registered default
         // outlives removeObject — a key missing from the removal list above could otherwise pass

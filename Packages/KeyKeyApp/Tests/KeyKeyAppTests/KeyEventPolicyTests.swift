@@ -47,6 +47,42 @@ final class KeyEventPolicyTests: XCTestCase {
                                                          alreadyConfirmed: false))
     }
 
+    // MARK: spaceHoldsAmbiguousCode (issue #189)
+
+    func testFirstSpaceHoldsAnAmbiguousPlainCangjieCodeWhenEnabled() {
+        // 田木 matches 困 and 果: the first Space only holds the list, 1–9 or Space again picks.
+        XCTAssertTrue(KeyEventPolicy.spaceHoldsAmbiguousCode(enabled: true, plainCangjie: true,
+                                                             exactMatchCount: 2, alreadyConfirmed: false))
+        XCTAssertTrue(KeyEventPolicy.spaceHoldsAmbiguousCode(enabled: true, plainCangjie: true,
+                                                             exactMatchCount: 12, alreadyConfirmed: false))
+    }
+
+    func testUniqueCodeCommitsOnSpace() {
+        // One match: Space types it straight away, option on or off.
+        XCTAssertFalse(KeyEventPolicy.spaceHoldsAmbiguousCode(enabled: true, plainCangjie: true,
+                                                              exactMatchCount: 1, alreadyConfirmed: false))
+        // Only completions, no exact match: nothing ambiguous to hold.
+        XCTAssertFalse(KeyEventPolicy.spaceHoldsAmbiguousCode(enabled: true, plainCangjie: true,
+                                                              exactMatchCount: 0, alreadyConfirmed: false))
+    }
+
+    func testSecondSpaceOnAnAmbiguousCodeIsNotHeld() {
+        XCTAssertFalse(KeyEventPolicy.spaceHoldsAmbiguousCode(enabled: true, plainCangjie: true,
+                                                              exactMatchCount: 2, alreadyConfirmed: true))
+    }
+
+    func testAmbiguousHoldIsPlainCangjieOnly() {
+        // 速成, 倉頡 with `*`, 注音 and 拼音 keep their own Space handling.
+        XCTAssertFalse(KeyEventPolicy.spaceHoldsAmbiguousCode(enabled: true, plainCangjie: false,
+                                                              exactMatchCount: 2, alreadyConfirmed: false))
+    }
+
+    func testDisabledAmbiguousHoldLeavesSpaceUntouched() {
+        // Default (off): Space commits the first candidate of an ambiguous code, as today.
+        XCTAssertFalse(KeyEventPolicy.spaceHoldsAmbiguousCode(enabled: false, plainCangjie: true,
+                                                              exactMatchCount: 2, alreadyConfirmed: false))
+    }
+
     // MARK: typesFullWidthSpace (issue #135)
 
     private static let space: UInt16 = 49
