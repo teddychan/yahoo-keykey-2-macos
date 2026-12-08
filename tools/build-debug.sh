@@ -54,12 +54,13 @@ if [[ -z "$KIT_VERSION" || -z "$SPARKLE_VERSION" ]]; then
   exit 1
 fi
 for manifest in Package.swift Packages/KeyKeyApp/Package.swift; do
-  if ! grep -qF "dragon-kit\", exact: \"$KIT_VERSION\"" "$manifest"; then
+  # A whole-line match (-x), so a commented-out pin cannot satisfy the check.
+  if ! grep -qxF "        .package(url: \"https://github.com/teddychan/dragon-kit\", exact: \"$KIT_VERSION\")," "$manifest"; then
     echo "error: $manifest does not pin dragon-kit exact: \"$KIT_VERSION\" (DRAGONKIT_TAG in tools/build-app.sh)" >&2
     exit 1
   fi
 done
-if ! grep -qF "Sparkle\", exact: \"$SPARKLE_VERSION\"" Package.swift; then
+if ! grep -qxF "        .package(url: \"https://github.com/sparkle-project/Sparkle\", exact: \"$SPARKLE_VERSION\")," Package.swift; then
   echo "error: Package.swift does not pin Sparkle exact: \"$SPARKLE_VERSION\" (SPARKLE_VERSION in tools/fetch-sparkle.sh)" >&2
   exit 1
 fi
@@ -72,6 +73,9 @@ fi
 echo "==> Building with SwiftPM (debug)"
 # Debug configuration: -Onone, so the debugger is usable and assert/precondition survive into the
 # build being tested. The release build is -O.
+# Remove the previous bundle first, so a failed compile can never leave an older build in place for
+# an installer to pick up as if it were this one.
+rm -rf "$APP"
 swift build -c debug --product YahooKeyKey2
 
 echo "==> Assembling $APP"
