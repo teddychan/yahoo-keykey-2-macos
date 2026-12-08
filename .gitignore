@@ -8,3 +8,4 @@ build/
 # Pinned DragonKit checkout (tag: DRAGONKIT_TAG in tools/build-app.sh); recreated by
 # cloning, not committed.
 vendor/
+.build/
