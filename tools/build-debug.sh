@@ -264,7 +264,12 @@ for item in "$SPARKLE_FW"/Versions/B/XPCServices/*.xpc "$SPARKLE_FW/Versions/B/A
   fi
 done
 codesign --force -s "$SIGN_SHA1" "$SPARKLE_FW" || { rm -rf "$APP"; exit 1; }
-codesign --force --entitlements App/YahooKeyKey2.entitlements -s "$SIGN_SHA1" "$APP" || { rm -rf "$APP"; exit 1; }
+# No --entitlements, not even the empty App/YahooKeyKey2.entitlements the release build signs with. Any
+# entitlements blob under a certificate macOS doesn't trust makes AMFI send the IME to taskgated for a
+# provisioning profile. There is none, so taskgated refuses it ("no eligible provisioning profiles") and
+# the input method system never routes keys to it: it registers but composes nothing (#576). Ice 2 Debug,
+# on the same certificate with no entitlements blob, is never checked. Ad hoc builds were never checked either.
+codesign --force -s "$SIGN_SHA1" "$APP" || { rm -rf "$APP"; exit 1; }
 codesign -dv "$APP"
 # Prove the requirement is the identifier plus this exact certificate, not a cdhash. codesign prints
 # the fingerprint in lower case.
