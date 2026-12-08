@@ -256,14 +256,15 @@ echo "==> Code-signing Sparkle inside-out, then the app (as \"$SIGN_NAME\")"
 SPARKLE_FW="$APP/Contents/Frameworks/Sparkle.framework"
 # A signing failure (say, no access to the private key) removes the bundle, so an installer never
 # finds a half-signed build at the output path.
-trap 'rm -rf "$APP"' ERR
 # No hardened runtime: a self-signed certificate has no Team ID, so library validation would refuse
 # Sparkle and the IME would die at launch.
 for item in "$SPARKLE_FW"/Versions/B/XPCServices/*.xpc "$SPARKLE_FW/Versions/B/Autoupdate" "$SPARKLE_FW/Versions/B/Updater.app"; do
-  [ -e "$item" ] && codesign --force -s "$SIGN_SHA1" "$item"
+  if [ -e "$item" ]; then
+    codesign --force -s "$SIGN_SHA1" "$item" || { rm -rf "$APP"; exit 1; }
+  fi
 done
-codesign --force -s "$SIGN_SHA1" "$SPARKLE_FW"
-codesign --force --entitlements App/YahooKeyKey2.entitlements -s "$SIGN_SHA1" "$APP"
+codesign --force -s "$SIGN_SHA1" "$SPARKLE_FW" || { rm -rf "$APP"; exit 1; }
+codesign --force --entitlements App/YahooKeyKey2.entitlements -s "$SIGN_SHA1" "$APP" || { rm -rf "$APP"; exit 1; }
 codesign -dv "$APP"
 # Prove the requirement is the identifier plus this exact certificate, not a cdhash. codesign prints
 # the fingerprint in lower case.
@@ -275,6 +276,5 @@ if [[ "$REQUIREMENT" != *"identifier \"$DEBUG_BUNDLE_ID\" and certificate leaf =
   rm -rf "$APP"
   exit 1
 fi
-trap - ERR
 
 echo "==> Done: $APP"
