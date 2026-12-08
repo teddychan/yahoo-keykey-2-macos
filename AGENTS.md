@@ -30,6 +30,10 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created lazi
   not `build-app.sh`, `run-debug.sh` or `build-lm.sh`. When you bump DragonKit or Sparkle, change
   `DRAGONKIT_TAG` / `SPARKLE_VERSION` and the `exact:` pins in `Package.swift` and
   `Packages/KeyKeyApp/Package.swift` together; `build-debug.sh` refuses to build while they differ.
+  `build-debug.sh` signs with the self-signed "ClipMenu Dev" certificate (shared with the ClipMenu 2 and
+  Ice 2 Debug builds) so privacy grants survive rebuilds, and stops if that identity is missing. Never
+  switch it to ad-hoc (`-s -`) or a new certificate, and keep the `.debug` bundle id: either change makes
+  Teddy grant the Debug IME again.
 - Only the About support link in `App/AboutConfig.swift` keeps the pre-rename repo name
   `teddychan/yahoo-keykey-2`, on purpose: DragonKit CONFORMANCE §R15 requires the support repo to equal
   the website path `/yahoo-keykey-2/`, so leave it until DragonKit accepts the `-macos` suffix. `SUFeedURL`
