@@ -254,6 +254,9 @@ chmod -R u+w "$APP/Contents/Frameworks/Sparkle.framework"
 
 echo "==> Code-signing Sparkle inside-out, then the app (as \"$SIGN_NAME\")"
 SPARKLE_FW="$APP/Contents/Frameworks/Sparkle.framework"
+# A signing failure (say, no access to the private key) removes the bundle, so an installer never
+# finds a half-signed build at the output path.
+trap 'rm -rf "$APP"' ERR
 # No hardened runtime: a self-signed certificate has no Team ID, so library validation would refuse
 # Sparkle and the IME would die at launch.
 for item in "$SPARKLE_FW"/Versions/B/XPCServices/*.xpc "$SPARKLE_FW/Versions/B/Autoupdate" "$SPARKLE_FW/Versions/B/Updater.app"; do
@@ -269,7 +272,9 @@ echo "$REQUIREMENT"
 SIGN_SHA1_LOWER=$(printf '%s' "$SIGN_SHA1" | tr 'A-F' 'a-f')
 if [[ "$REQUIREMENT" != *"identifier \"$DEBUG_BUNDLE_ID\" and certificate leaf = H\"$SIGN_SHA1_LOWER\""* ]]; then
   echo "error: the designated requirement is not \"identifier $DEBUG_BUNDLE_ID and certificate leaf = $SIGN_SHA1\"" >&2
+  rm -rf "$APP"
   exit 1
 fi
+trap - ERR
 
 echo "==> Done: $APP"
