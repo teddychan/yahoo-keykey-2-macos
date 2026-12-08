@@ -71,6 +71,10 @@ if [[ ! -f Resources/data.txt ]]; then
   exit 1
 fi
 
+# Remove the previous bundle first, so a failed check or compile can never leave an older build in
+# place for an installer to pick up as if it were this one.
+rm -rf "$APP"
+
 echo "==> Checking for the Debug signing certificate"
 # Signed with the stable self-signed "ClipMenu Dev" certificate that the ClipMenu 2 and Ice 2 Debug
 # builds also use, never ad-hoc. macOS keys a privacy grant on the bundle id plus the designated
@@ -94,9 +98,6 @@ fi
 echo "==> Building with SwiftPM (debug)"
 # Debug configuration: -Onone, so the debugger is usable and assert/precondition survive into the
 # build being tested. The release build is -O.
-# Remove the previous bundle first, so a failed compile can never leave an older build in place for
-# an installer to pick up as if it were this one.
-rm -rf "$APP"
 swift build -c debug --product YahooKeyKey2
 
 echo "==> Assembling $APP"
