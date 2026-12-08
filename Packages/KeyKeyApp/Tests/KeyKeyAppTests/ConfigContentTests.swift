@@ -88,7 +88,7 @@ final class ConfigContentTests: XCTestCase {
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         XCTAssertEqual(content.displayVersion, DragonVersion.display(short ?? "1.0.0"))
         XCTAssertTrue(content.displayVersion.hasPrefix("v"))
-        XCTAssertEqual(content.date, "2026-11-25")
+        XCTAssertEqual(content.date, "2026-12-08")
     }
 
     // Entry KEYS are pinned, not just kinds and counts, because kinds and counts had stopped
