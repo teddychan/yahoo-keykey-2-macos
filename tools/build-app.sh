@@ -9,30 +9,18 @@
 #
 # Requires: swiftc (Xcode toolchain), codesign, plutil. Produces ./build/YahooKeyKey2.app.
 #
-# Agents run this script under guards that read it, and the helpers it calls, before it runs. Keep
-# it in a shape they can read: ROOT from BASH_SOURCE, helpers run as /bin/bash <path>, no cd into a
-# variable, no find -L, X=$(…) unquoted, no redirect into a $VAR path, and no argument whose whole
-# value is unknown until run time (SDKROOT=, -I<dir>, a -filelist instead).
+# This is the RELEASE build (release.yml runs it). The local Debug build, "Yahoo KeyKey 2
+# Debug.app", is tools/build-debug.sh, a SwiftPM build the bot guards let a bot run; they refuse
+# this script's raw swiftc, and its helpers' git fetch/checkout and tar.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD="$ROOT/build"
-# Debug identity (opt-in via KEYKEY_DEBUG_ID=1): build a SEPARATE input method named
-# "Yahoo! KeyKey 2 Debug" with bundle id com.dragonapp.inputmethod.yahoo-keykey.debug, so a local test
-# build never collides with / shadows the installed RELEASE IME. (Two bundles sharing the
-# release id register as duplicates in Launch Services and hide the real input source from
-# the Input Sources picker.) Release/CI builds leave KEYKEY_DEBUG_ID unset and are unaffected.
-RELEASE_BUNDLE_ID="com.dragonapp.inputmethod.yahoo-keykey"
-if [[ "${KEYKEY_DEBUG_ID:-}" == "1" ]]; then
-  # The bundle FILENAME, not the name a user sees — that comes from the plist, renamed below. No
-  # "!" on purpose, like the release's YahooKeyKey2.app (#126): tools/run-debug.sh installs, kills
-  # and relaunches by this exact path, and renaming it would strand the old bundle in
-  # ~/Library/Input Methods beside the new one, two copies claiming the one .debug id.
-  APP_BUNDLE_NAME="Yahoo KeyKey 2 Debug"
-  DEBUG_BUNDLE_ID="${RELEASE_BUNDLE_ID}.debug"
-else
-  APP_BUNDLE_NAME="YahooKeyKey2"
+if [[ -n "${KEYKEY_DEBUG_ID:-}" ]]; then
+  echo "error: KEYKEY_DEBUG_ID is gone; build the Debug IME with tools/build-debug.sh (or tools/run-debug.sh)" >&2
+  exit 1
 fi
+APP_BUNDLE_NAME="YahooKeyKey2"
 APP="$BUILD/${APP_BUNDLE_NAME}.app"
 ENGINE_SRC="$ROOT/Packages/KeyKeyEngine/Sources/KeyKeyEngine"
 APP_SRC="$ROOT/App"
@@ -55,9 +43,9 @@ TARGET="arm64-apple-macosx26.0"
 # release, which comes through this same script — shipped the engine and the app UNOPTIMIZED,
 # inside a process attached to every app that takes keyboard input. Measured on the bundled 五代
 # table (arm64, Xcode 26.6), -Onone vs -O: Cangjie table parse 73 -> 34 ms, 速成 table derive
-# 78 -> 8 ms, 2000 速成 compositions 21 -> 2 ms. A local debug build stays at -Onone so the
-# debugger is usable (and so assert/precondition survive into the build being tested).
-if [[ "${KEYKEY_DEBUG_ID:-}" == "1" ]]; then OPT="-Onone"; else OPT="-O"; fi
+# 78 -> 8 ms, 2000 速成 compositions 21 -> 2 ms. The local Debug build (tools/build-debug.sh) stays
+# at -Onone so the debugger is usable (and so assert/precondition survive into the build tested).
+OPT="-O"
 
 # Optional: regenerate the bundled LM (Resources/data.txt) first. A clean checkout omits
 # data.txt by design; pass --build-lm to generate it via tools/build-lm.sh before building.
@@ -244,105 +232,6 @@ if [ ! -d "$KIT_BUNDLE" ]; then
 fi
 rm -rf "$APP/Contents/Resources/DragonKit_DragonKit.bundle"
 cp -R "$KIT_BUNDLE" "$APP/Contents/Resources/DragonKit_DragonKit.bundle"
-
-if [[ "${KEYKEY_DEBUG_ID:-}" == "1" ]]; then
-  echo "==> Applying debug identity ($DEBUG_BUNDLE_ID / ${APP_BUNDLE_NAME}.app)"
-  PLIST="$APP/Contents/Info.plist"
-  # Single pass moves every release-id occurrence into the .debug namespace: CFBundleIdentifier,
-  # TISInputSourceID, InputMethodConnectionName, and the two ComponentInputModeDict mode ids
-  # (...Cangjie / ...Simplex / ...Zhuyin / ...Pinyin). InputController matches modes by that
-  # SUFFIX, which is preserved, so mode switching keeps working. SUFeedURL/SUPublicEDKey don't contain
-  # the base id, so they're untouched.
-  sed -i '' "s|${RELEASE_BUNDLE_ID}|${DEBUG_BUNDLE_ID}|g" "$PLIST"
-  # Distinct name in the menu bar / Input Sources picker: " Debug" appended to whatever the two
-  # name keys hold, found by KEY and never by the name itself. This used to match the literal
-  # "Yahoo KeyKey 2", which silently matched nothing once #126 renamed the product
-  # "Yahoo! KeyKey 2" — every Debug build after that carried the .debug id and the Debug channel
-  # under the release's exact name, and the build still exited 0. The result is now asserted
-  # below, after the localized overrides, so a rename can no longer slip past unnoticed.
-  # A plain assignment, so set -e stops the build if a key is missing rather than writing " Debug".
-  for key in CFBundleName CFBundleDisplayName; do
-    NAME=$(/usr/libexec/PlistBuddy -c "Print :$key" "$PLIST")
-    /usr/libexec/PlistBuddy -c "Set :$key $NAME Debug" "$PLIST"
-  done
-  # The version field stays the numeric candidate for the NEXT public release — never
-  # "2.11.1 (Debug)". MAC-APP-RELEASE-LIFECYCLE.md makes CFBundleShortVersionString the sole
-  # source of truth the release tag is asserted against, and the shared release workflow
-  # compares the tag to exactly this key, so a channel label inside it breaks the tag gate.
-  # This app never grew that mutation — clipmenu-2, ice-2 and spectacle-2 each did — so assert
-  # it rather than trust it: the day someone adds one, the debug build fails here, not the tag.
-  SHORT_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")
-  # Spelled without the regex operator, whose tilde the bot guards read as the home folder: digits and two
-  # dots, none leading, trailing or doubled, which is ^[0-9]+\.[0-9]+\.[0-9]+$.
-  DOTS="${SHORT_VERSION//[0-9]/}"
-  if [[ "$DOTS" != ".." || "$SHORT_VERSION" == .* || "$SHORT_VERSION" == *. || "$SHORT_VERSION" == *..* ]]; then
-    echo "ERROR: CFBundleShortVersionString must be a numeric X.Y.Z candidate, got '$SHORT_VERSION'" >&2
-    exit 1
-  fi
-  # The word "Debug" lives HERE instead, as build-channel metadata. DragonAbout (v3.3.0+) reads
-  # this key and renders "v2.11.1 Debug (<build>) · <commit date> UTC", so a screenshot in a bug
-  # report identifies the build without the version field ever carrying a non-numeric value.
-  # Set-then-Add because the key is absent from the committed template but present on a rebuild
-  # into an existing bundle — the same shape as the DragonCommitDate stamp above.
-  /usr/libexec/PlistBuddy -c "Set :DragonBuildChannel Debug" "$PLIST" 2>/dev/null \
-    || /usr/libexec/PlistBuddy -c "Add :DragonBuildChannel string Debug" "$PLIST"
-  # Belt and braces with the DragonAbout.isDebugBuild guard in InputController: the app hands the
-  # IMK input menu no route into Sparkle in a Debug build, and this makes the plist say so too,
-  # so a scheduled check is impossible even if that guard is ever removed.
-  plutil -replace SUEnableAutomaticChecks -bool false "$PLIST"
-  # And take the production feed URL out of the Debug bundle altogether, which closes the one
-  # route the menu guard does not: 設定… ▸ 更新 keeps its pane (the canon sidebar order must be
-  # identical in both channels), and opening it is enough to make DragonUpdater build Sparkle.
-  # Without SUFeedURL, SPUUpdater.start throws, DragonUpdater catches that and returns nil, so
-  # canCheckForUpdates is false and the pane's button renders disabled — an honest "updates are
-  # off in a local build" rather than a live button pointed at the release appcast. Absence is
-  # fine: this runs again on a rebuild into an existing bundle, where the key is already gone.
-  /usr/libexec/PlistBuddy -c "Delete :SUFeedURL" "$PLIST" 2>/dev/null || true
-  # Re-key the localized input-mode display names (倉頡 / 速成) to the .debug mode ids, and
-  # re-label the localized app name so the picker/menu show "Yahoo! KeyKey 2 Debug" (the
-  # localized CFBundleDisplayName here would otherwise override the Info.plist value above).
-  # Keyed on the CFBundleName / CFBundleDisplayName lines for the same reason as the plist.
-  for lproj in "$APP/Contents/Resources"/*.lproj; do
-    sf="$APP/Contents/Resources/${lproj##*/}/InfoPlist.strings"
-    [ -f "$sf" ] || continue
-    sed -i '' "s|${RELEASE_BUNDLE_ID}|${DEBUG_BUNDLE_ID}|g" "$sf"
-    sed -i '' -E 's|^(CFBundle(Display)?Name = "[^"]*)(";)$|\1 Debug\3|' "$sf"
-    # And mark the mode names themselves. Re-keying moved the KEYS to the .debug mode ids but left
-    # their VALUES reading exactly "倉頡" / "速成" / "拼音" — character for character the release
-    # IME's. These are the strings System Settings ▸ Keyboard ▸ Input Sources actually lists, so the
-    # picker showed two identical entries per mode with no way to tell which build you were adding,
-    # and the ⌃Space switcher and the menu-bar item were equally ambiguous once both were enabled.
-    #
-    # That defeated the point of the whole .debug identity: MAC-APP-RELEASE-LIFECYCLE.md requires
-    # every hands-on build to say "Debug" visibly, and for an IME the mode name is the only place a
-    # user ever sees it — the bundle name suffixed above never appears in the picker's list rows.
-    # Reported from a screenshot of two indistinguishable 倉頡 entries.
-    #
-    # Runs after the re-key so it matches the .debug ids, and only rewrites lines whose key is a
-    # .debug mode id, so CFBundleName/CFBundleDisplayName above are untouched. `rm -rf "$APP"` at
-    # the top of this script recreates the bundle every build, so this always starts from the
-    # pristine source file — the substitution is never applied twice.
-    sed -i '' -E "s|^(\"${DEBUG_BUNDLE_ID}\.[A-Za-z]+\" = \"[^\"]*)(\";)$|\1 (Debug)\2|" "$sf"
-    # These files are now regex-edited rather than merely re-keyed, so prove each one still parses.
-    # A malformed .strings does not fail the build or the launch: macOS silently falls back to
-    # showing the raw KEY as the mode name, which would read as a much stranger bug than this one.
-    plutil -lint "$sf" >/dev/null
-  done
-  plutil -lint "$PLIST"
-  # Prove the rename took, in the plist and in every locale that overrides it — the same stance as
-  # the numeric-version assert above. A pattern that matches nothing is not an error to sed, which
-  # is exactly how the name went unrenamed for a month. A missing key reads as "" and fails too.
-  for f in "$PLIST" "$APP/Contents/Resources"/*.lproj; do
-    [ "$f" = "$PLIST" ] || f="$APP/Contents/Resources/${f##*/}/InfoPlist.strings"
-    for key in CFBundleName CFBundleDisplayName; do
-      NAME=$(/usr/libexec/PlistBuddy -c "Print :$key" "$f" 2>/dev/null || true)
-      if [[ "$NAME" != *" Debug" ]]; then
-        echo "ERROR: $key in ${f#$APP/} is '$NAME', not a Debug name — the debug rename matched nothing" >&2
-        exit 1
-      fi
-    done
-  done
-fi
 
 echo "==> Embedding Sparkle.framework"
 mkdir -p "$APP/Contents/Frameworks"

@@ -1,6 +1,15 @@
 {
-  "originHash" : "c1793bbc1ebba8ffd64047357e2c12f03677d026367c2c5fee64546bd1e950cb",
+  "originHash" : "bf95d2327e3bcef7c05315e6db02b9a08d506fe3800825868107b431656a77c8",
   "pins" : [
+    {
+      "identity" : "dragon-kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/teddychan/dragon-kit",
+      "state" : {
+        "revision" : "f68c2e17c90c2ef7d7dcef32faa754c39265f29c",
+        "version" : "4.5.1"
+      }
+    },
     {
       "identity" : "sparkle",
       "kind" : "remoteSourceControl",

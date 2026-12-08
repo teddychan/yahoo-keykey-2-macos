@@ -269,7 +269,8 @@ cd yahoo-keykey-2
 ./tools/build-app.sh   # assemble + ad-hoc sign build/YahooKeyKey2.app
 ```
 
-For hands-on testing, `./tools/run-debug.sh` builds and installs a separate
+For hands-on testing, `./tools/run-debug.sh` builds (with SwiftPM, via `./tools/build-debug.sh`
+and the root `Package.swift`) and installs a separate
 **Yahoo! KeyKey 2 Debug** input method with its own bundle id, so it never collides with an
 installed release copy. It reports the **target version** — the release being developed toward —
 so a fix for 2.13.0 builds as `v2.13.1 Debug` and no modified code ever wears a released number.

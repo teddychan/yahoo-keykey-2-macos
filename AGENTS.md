@@ -21,13 +21,15 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created lazi
   never appears in Input Sources, nothing is logged, and `TISRegisterInputSource` still returns `noErr`.
   v2.0.0 shipped broken this way. If the id ever has to change, change every copy in one go: `App/Info.plist`
   (bundle id, `TISInputSourceID`, `InputMethodConnectionName`, the mode keys), the `App/*.lproj/InfoPlist.strings`
-  keys, `RELEASE_BUNDLE_ID` in `tools/build-app.sh`, `releaseBundleID` in `App/AppMenuController.swift`, the
+  keys, `RELEASE_BUNDLE_ID` in `tools/build-debug.sh`, `releaseBundleID` in `App/AppMenuController.swift`, the
   fallback in `App/SettingsModel.swift`, and the Homebrew cask. Sparkle only updates within the same id.
-- `vendor/` is gitignored, so a fresh clone or worktree has no `vendor/dragon-kit`, or a stale one.
-  `tools/build-app.sh` resolves the pinned DragonKit itself; `swift test --package-path Packages/KeyKeyApp`
-  does not. Before running it or trusting a failure, resolve the pin:
-  `./tools/resolve-dragon-kit.sh vendor/dragon-kit "$(sed -n 's/^DRAGONKIT_TAG="\(.*\)"/\1/p' tools/build-app.sh)" https://github.com/teddychan/dragon-kit`.
-  A KeyKeyApp compile error about DragonKit argument labels means a stale kit checkout, not broken app code.
+- Two builds. The release app is `tools/build-app.sh` (swiftc; DragonKit cloned into gitignored
+  `vendor/dragon-kit` at `DRAGONKIT_TAG`, Sparkle from `tools/fetch-sparkle.sh`). The local Debug IME is
+  `tools/build-debug.sh`: `swift build` on the root `Package.swift`, then bundle assembly, run from the top of
+  the checkout; bots may run it, and `swift test` in `Packages/KeyKeyEngine` and `Packages/KeyKeyApp`, but
+  not `build-app.sh`, `run-debug.sh` or `build-lm.sh`. When you bump DragonKit or Sparkle, change
+  `DRAGONKIT_TAG` / `SPARKLE_VERSION` and the `exact:` pins in `Package.swift` and
+  `Packages/KeyKeyApp/Package.swift` together; `build-debug.sh` refuses to build while they differ.
 - Only the About support link in `App/AboutConfig.swift` keeps the pre-rename repo name
   `teddychan/yahoo-keykey-2`, on purpose: DragonKit CONFORMANCE §R15 requires the support repo to equal
   the website path `/yahoo-keykey-2/`, so leave it until DragonKit accepts the `-macos` suffix. `SUFeedURL`
