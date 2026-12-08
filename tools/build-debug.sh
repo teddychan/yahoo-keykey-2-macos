@@ -10,7 +10,8 @@
 # tools/run-debug.sh installs and launches it, and a bot installs it by hand.
 #
 # `swift build` compiles the root Package.swift (App/ against KeyKeyEngine, DragonKit and Sparkle,
-# all resolved by SwiftPM), then this script assembles and ad-hoc signs the bundle. The RELEASE app
+# all resolved by SwiftPM), then this script assembles the bundle and signs it with the stable
+# "ClipMenu Dev" certificate, so privacy grants survive rebuilds (see the signing step). The RELEASE app
 # is built differently, by tools/build-app.sh with swiftc; Package.swift pins the same DragonKit
 # and Sparkle versions, and this script refuses to build when they drift apart.
 #
@@ -230,15 +231,37 @@ echo "==> Embedding Sparkle.framework"
 cp -R "$BIN/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 chmod -R u+w "$APP/Contents/Frameworks/Sparkle.framework"
 
-echo "==> Code-signing Sparkle inside-out, then the app (ad-hoc)"
+# Signed with the stable self-signed "ClipMenu Dev" certificate that the ClipMenu 2 and Ice 2 Debug
+# builds also use, never ad-hoc. macOS keys a privacy grant on the bundle id plus the designated
+# requirement. Ad-hoc, that requirement is the cdhash, which changes whenever the code or
+# Info.plist does (the build number alone changes it), so every rebuild looked like a new app.
+# Signed with this certificate it is "this identifier and this certificate", the same every build.
+# No fallback to ad-hoc: a missing identity stops the build instead of quietly costing a re-grant.
+SIGN_IDENTITY="ClipMenu Dev"
+# Not piped into grep -q: under pipefail, grep closing the pipe early can fail the pipeline.
+IDENTITIES=$(security find-identity -p codesigning)
+if [[ "$IDENTITIES" != *"\"$SIGN_IDENTITY\""* ]]; then
+  echo "error: no \"$SIGN_IDENTITY\" code-signing identity in the keychain. The Debug IME is signed with it so" >&2
+  echo "       privacy grants survive rebuilds; install that certificate, don't sign ad-hoc or make a new one" >&2
+  exit 1
+fi
+
+echo "==> Code-signing Sparkle inside-out, then the app (as \"$SIGN_IDENTITY\")"
 SPARKLE_FW="$APP/Contents/Frameworks/Sparkle.framework"
-# No hardened runtime: ad-hoc code has no Team ID, so its library validation refuses the ad-hoc
-# Sparkle and the app dies at launch.
+# No hardened runtime: a self-signed certificate has no Team ID, so library validation would refuse
+# Sparkle and the IME would die at launch.
 for item in "$SPARKLE_FW"/Versions/B/XPCServices/*.xpc "$SPARKLE_FW/Versions/B/Autoupdate" "$SPARKLE_FW/Versions/B/Updater.app"; do
-  [ -e "$item" ] && codesign --force -s - "$item"
+  [ -e "$item" ] && codesign --force -s "$SIGN_IDENTITY" "$item"
 done
-codesign --force -s - "$SPARKLE_FW"
-codesign --force --entitlements App/YahooKeyKey2.entitlements -s - "$APP"
+codesign --force -s "$SIGN_IDENTITY" "$SPARKLE_FW"
+codesign --force --entitlements App/YahooKeyKey2.entitlements -s "$SIGN_IDENTITY" "$APP"
 codesign -dv "$APP"
+# Prove the requirement names the identifier and a certificate, not a cdhash.
+REQUIREMENT=$(codesign -dr - "$APP" 2>&1)
+echo "$REQUIREMENT"
+if [[ "$REQUIREMENT" != *"identifier \"$DEBUG_BUNDLE_ID\" and certificate "* ]]; then
+  echo "error: the designated requirement is not \"identifier $DEBUG_BUNDLE_ID and certificate …\"" >&2
+  exit 1
+fi
 
 echo "==> Done: $APP"
