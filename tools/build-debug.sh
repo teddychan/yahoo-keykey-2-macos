@@ -71,6 +71,26 @@ if [[ ! -f Resources/data.txt ]]; then
   exit 1
 fi
 
+echo "==> Checking for the Debug signing certificate"
+# Signed with the stable self-signed "ClipMenu Dev" certificate that the ClipMenu 2 and Ice 2 Debug
+# builds also use, never ad-hoc. macOS keys a privacy grant on the bundle id plus the designated
+# requirement. Ad-hoc, that requirement is the cdhash, which changes whenever the code or
+# Info.plist does (the build number alone changes it), so every rebuild looked like a new app.
+# Signed with this certificate it is "this identifier and this certificate", the same every build.
+# Pinned by its SHA-1 fingerprint, not its name: a new certificate that is also called "ClipMenu Dev"
+# would pass a name check and still cost every grant. No fallback to ad-hoc, and checked before the
+# compile, so a missing certificate stops the build and leaves no unsigned bundle behind.
+SIGN_NAME="ClipMenu Dev"
+SIGN_SHA1="975B9679A2F7EB512FE55179AEDC160C2008BA8D"
+# Not piped into grep -q: under pipefail, grep closing the pipe early can fail the pipeline.
+IDENTITIES=$(security find-identity -p codesigning)
+if [[ "$IDENTITIES" != *"$SIGN_SHA1 \"$SIGN_NAME\""* ]]; then
+  echo "error: the \"$SIGN_NAME\" code-signing identity $SIGN_SHA1 is not in the keychain. The Debug IME is" >&2
+  echo "       signed with it so privacy grants survive rebuilds; install that certificate, don't sign ad-hoc or" >&2
+  echo "       make a new one" >&2
+  exit 1
+fi
+
 echo "==> Building with SwiftPM (debug)"
 # Debug configuration: -Onone, so the debugger is usable and assert/precondition survive into the
 # build being tested. The release build is -O.
@@ -231,36 +251,23 @@ echo "==> Embedding Sparkle.framework"
 cp -R "$BIN/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 chmod -R u+w "$APP/Contents/Frameworks/Sparkle.framework"
 
-# Signed with the stable self-signed "ClipMenu Dev" certificate that the ClipMenu 2 and Ice 2 Debug
-# builds also use, never ad-hoc. macOS keys a privacy grant on the bundle id plus the designated
-# requirement. Ad-hoc, that requirement is the cdhash, which changes whenever the code or
-# Info.plist does (the build number alone changes it), so every rebuild looked like a new app.
-# Signed with this certificate it is "this identifier and this certificate", the same every build.
-# No fallback to ad-hoc: a missing identity stops the build instead of quietly costing a re-grant.
-SIGN_IDENTITY="ClipMenu Dev"
-# Not piped into grep -q: under pipefail, grep closing the pipe early can fail the pipeline.
-IDENTITIES=$(security find-identity -p codesigning)
-if [[ "$IDENTITIES" != *"\"$SIGN_IDENTITY\""* ]]; then
-  echo "error: no \"$SIGN_IDENTITY\" code-signing identity in the keychain. The Debug IME is signed with it so" >&2
-  echo "       privacy grants survive rebuilds; install that certificate, don't sign ad-hoc or make a new one" >&2
-  exit 1
-fi
-
-echo "==> Code-signing Sparkle inside-out, then the app (as \"$SIGN_IDENTITY\")"
+echo "==> Code-signing Sparkle inside-out, then the app (as \"$SIGN_NAME\")"
 SPARKLE_FW="$APP/Contents/Frameworks/Sparkle.framework"
 # No hardened runtime: a self-signed certificate has no Team ID, so library validation would refuse
 # Sparkle and the IME would die at launch.
 for item in "$SPARKLE_FW"/Versions/B/XPCServices/*.xpc "$SPARKLE_FW/Versions/B/Autoupdate" "$SPARKLE_FW/Versions/B/Updater.app"; do
-  [ -e "$item" ] && codesign --force -s "$SIGN_IDENTITY" "$item"
+  [ -e "$item" ] && codesign --force -s "$SIGN_SHA1" "$item"
 done
-codesign --force -s "$SIGN_IDENTITY" "$SPARKLE_FW"
-codesign --force --entitlements App/YahooKeyKey2.entitlements -s "$SIGN_IDENTITY" "$APP"
+codesign --force -s "$SIGN_SHA1" "$SPARKLE_FW"
+codesign --force --entitlements App/YahooKeyKey2.entitlements -s "$SIGN_SHA1" "$APP"
 codesign -dv "$APP"
-# Prove the requirement names the identifier and a certificate, not a cdhash.
+# Prove the requirement is the identifier plus this exact certificate, not a cdhash. codesign prints
+# the fingerprint in lower case.
 REQUIREMENT=$(codesign -dr - "$APP" 2>&1)
 echo "$REQUIREMENT"
-if [[ "$REQUIREMENT" != *"identifier \"$DEBUG_BUNDLE_ID\" and certificate "* ]]; then
-  echo "error: the designated requirement is not \"identifier $DEBUG_BUNDLE_ID and certificate …\"" >&2
+SIGN_SHA1_LOWER=$(printf '%s' "$SIGN_SHA1" | tr 'A-F' 'a-f')
+if [[ "$REQUIREMENT" != *"identifier \"$DEBUG_BUNDLE_ID\" and certificate leaf = H\"$SIGN_SHA1_LOWER\""* ]]; then
+  echo "error: the designated requirement is not \"identifier $DEBUG_BUNDLE_ID and certificate leaf = $SIGN_SHA1\"" >&2
   exit 1
 fi
 
