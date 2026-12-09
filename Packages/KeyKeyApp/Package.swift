@@ -12,7 +12,8 @@ let package = Package(
     products: [.library(name: "KeyKeyApp", targets: ["KeyKeyApp"])],
     dependencies: [
         .package(path: "../KeyKeyEngine"),
-        .package(path: "../../vendor/dragon-kit"),
+        // The tag tools/build-app.sh pins (DRAGONKIT_TAG); tools/build-debug.sh checks they match.
+        .package(url: "https://github.com/teddychan/dragon-kit", exact: "4.5.1"),
     ],
     targets: [
         .target(

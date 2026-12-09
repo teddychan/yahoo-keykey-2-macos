@@ -6,8 +6,9 @@
 # RELEASE IME (com.dragonapp.inputmethod.yahoo-keykey). Two bundles sharing the release id register as
 # duplicates in Launch Services and hide the real input source from the Input Sources picker.
 #
-# Safe to run alongside the GitHub release install. Any extra args are forwarded
-# to build-app.sh (e.g. --build-lm to regenerate data.txt first).
+# Safe to run alongside the GitHub release install. Pass --build-lm to regenerate data.txt first.
+# The build itself is tools/build-debug.sh (SwiftPM), which the bot guards let a bot run on its own;
+# this script's lsregister and killall keep it a hands-on tool.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -16,8 +17,16 @@ SRC="$ROOT/build/${DEBUG_NAME}.app"
 DST="$HOME/Library/Input Methods/${DEBUG_NAME}.app"
 LSREG="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
+if [[ "${1:-}" == "--build-lm" ]]; then
+  echo "==> Building language model (data.txt)"
+  /bin/bash "$ROOT/tools/build-lm.sh"
+fi
+
 echo "==> Building debug-id app"
-KEYKEY_DEBUG_ID=1 /bin/bash "$ROOT/tools/build-app.sh" "$@"
+# build-debug.sh can't run git (see its header), so the commit count and date come from here.
+cd "$ROOT"
+KEYKEY_BUILD_NUMBER="$(git rev-list --count HEAD)" KEYKEY_COMMIT_DATE="$(git log -1 --format=%cI)" \
+  /bin/bash tools/build-debug.sh
 
 # 設定… ▸ 一般 ▸ 為所有使用者安裝… on a Debug build moves it to /Library/Input Methods as root:wheel —
 # a second copy of the .debug id this script cannot remove, which macOS may keep launching instead of

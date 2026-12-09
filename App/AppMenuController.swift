@@ -108,7 +108,7 @@ final class AppMenuController {
     ///
     /// **Never a flat token.** `brew uninstall --cask` is not bundle-scoped, and
     /// `Casks/yahoo-keykey-2.rb` carries `uninstall quit: "com.dragonapp.inputmethod.yahoo-keykey"`
-    /// — so from the local Debug build, which `tools/build-app.sh` re-ids
+    /// — so from the local Debug build, which `tools/build-debug.sh` re-ids
     /// `…yahoo-keykey.debug` precisely so it cannot reach the installed IME's learning data or
     /// updater, a flat token would quit and delete the installed IME instead.
     ///
