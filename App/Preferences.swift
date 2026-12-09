@@ -132,9 +132,10 @@ enum Preferences {
     }
 
     // When true, a plain 倉頡 code that matches more than one character needs one Space press
-    // before Space commits: the first Space only holds the candidate list, and 1–9 or a second
-    // Space pick (issue #189, the Microsoft 倉頡 habit). A code with one match still commits on
-    // Space. Off by default, so existing users see no change.
+    // before Space commits: the first Space only holds the candidate list; 1–9 pick, a second Space
+    // does what Space does with the option off (commit, or page a multi-page list), and the next
+    // radical commits the first candidate on screen (issue #189, the Microsoft 倉頡 habit). A code
+    // with one match still commits on Space. Off by default, so existing users see no change.
     static var ambiguousCodeSpaceHoldEnabled: Bool {
         get { UserDefaults.standard.bool(forKey: Key.ambiguousCodeSpaceHoldEnabled) }
         set { UserDefaults.standard.set(newValue, forKey: Key.ambiguousCodeSpaceHoldEnabled) }

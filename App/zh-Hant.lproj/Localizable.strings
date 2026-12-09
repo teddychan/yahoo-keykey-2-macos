@@ -38,7 +38,7 @@
 "keykey.general.strokeConfirmation" = "以空白鍵確認字根";
 "keykey.general.strokeConfirmationHint" = "在速成、以及使用萬用字元（*）的倉頡中，字根還沒打完就會出現候選字，此時空白鍵會直接翻到下一頁，而不是確認你打的字根。開啟後，第一次按空白鍵只會確認字根並停留在第 1 頁；再按一次空白鍵才翻頁，或直接按 1–9 選字。一般倉頡只在開啟「顯示字根開頭相同的字」時受影響。";
 "keykey.general.ambiguousCodeSpaceHold" = "重碼時，空白鍵先不出字（微軟倉頡習慣）";
-"keykey.general.ambiguousCodeSpaceHoldHint" = "一般倉頡的字碼對應多於一個字時，第一次按空白鍵不會送出第一個字，只會停在候選字視窗；再按 1–9 選字，或再按一次空白鍵送出第一個字。只對應一個字時，空白鍵照樣直接出字。";
+"keykey.general.ambiguousCodeSpaceHoldHint" = "一般倉頡的字碼對應多於一個字時，第一次按空白鍵不會送出第一個字，只會停在候選字視窗；再按 1–9 選字，或再按空白鍵，照平常一樣：送出第一個字，候選字多於一頁時則翻頁。直接打下一個字根，會送出畫面上的第一個字，並開始打下一個字。只對應一個字時，空白鍵照樣直接出字。";
 "keykey.general.adaptiveCandidateOrder" = "依選字習慣調整候選字順序";
 "keykey.general.adaptiveCandidateOrderHint" = "套用於倉頡、速成、注音與聯想字詞。每個候選字清單各自獨立學習：在同一個清單內，你確認次數較多的候選字排在前面；確認次數相同時，維持原本的順序。含萬用字元的倉頡碼與完整的碼分開學習；聯想字詞學到的內容由倉頡、速成與注音共用。拼音的候選字順序與以往完全相同，沒有改變。關閉後會顯示原本的順序（五代與拼音使用內建排序，三代與注音使用原本的 Yahoo! KeyKey 順序），同時全部暫停計次，但不會清除已經學到的內容。";
 "keykey.general.language" = "語言";
