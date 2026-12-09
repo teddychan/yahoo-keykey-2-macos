@@ -4,7 +4,7 @@ A plain-language list of changes in each version, newest first.
 
 ## Unreleased
 
-- Added an optional 倉頡 setting, 重碼時，空白鍵先不出字（微軟倉頡習慣）. When a code matches more than one character, the first Space keeps the candidate list open. A number key picks, a second Space works as usual (it types the first candidate, or turns the page when the matches fill more than one page), and typing the next radical (or the * wildcard) types the first candidate on screen. A code with one match still types on Space. It stays off until you enable it.
+- Added an optional 倉頡 setting, 重碼時，空白鍵先不出字（微軟倉頡習慣）. When a code matches more than one character, the first Space keeps the candidate list open. A number key picks, a second Space works as usual (it types the first candidate, or turns the page when the matches fill more than one page), and typing the next radical (or the * wildcard) types the first candidate on screen. It stays off until you enable it.
 
 ## 2.20.1
 
