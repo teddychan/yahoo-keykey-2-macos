@@ -35,16 +35,10 @@ final class InputController: IMKInputController {
     // 智慧注音: the candidate the Up/Down arrows are on (an index into all candidates, not the page),
     // or nil when none is highlighted. Space/Return pick it; anything else clears it.
     private var candidateHighlight: Int?
-    // Stroke confirmation for the active composition (issue #61). Only consulted when
-    // Preferences.strokeConfirmationEnabled and the composition is auto-completed (速成, or 倉頡
-    // with a `*` wildcard): until the user has pressed Space once, Space confirms the strokes
-    // rather than paging. Also set by the first Space held on an ambiguous 倉頡 code (issue #189,
-    // Preferences.ambiguousCodeSpaceHoldEnabled). Reset alongside candidatePage whenever the
-    // composition itself changes.
-    private var strokeConfirmed = false
-    // The issue-#189 hold on an ambiguous 倉頡 code (Preferences.ambiguousCodeSpaceHoldEnabled):
-    // whether the first Space is holding the list, which decides what a repeat Space or a new
-    // radical does. Reset with strokeConfirmed.
+    // The first Space of a composition: the issue-#61 stroke confirmation
+    // (Preferences.strokeConfirmationEnabled) and the issue-#189 hold on an ambiguous 倉頡 code
+    // (Preferences.ambiguousCodeSpaceHoldEnabled), with the auto-repeats of a press that held a
+    // code. Told whenever the composition itself changes (resetCompositionState).
     private var spaceHold = AmbiguousSpaceHold()
     // Associated phrases (聯想) offered after committing a single character; empty when not in
     // association mode. Paged with `candidatePage`, shown in the same numbered candidate window.
@@ -422,6 +416,12 @@ final class InputController: IMKInputController {
     override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
         guard let event, event.type == .keyDown, let client = sender as? IMKTextInput else { return false }
 
+        // Auto-repeats of a Space press that held an ambiguous 倉頡 code (issue #189) reach nothing,
+        // whatever happened since that press: a radical, a pick or Escape with Space still down
+        // must not let them commit the next code, page 聯想 or type spaces. Checked before every
+        // other branch for that reason; a fresh Space press ends it (AmbiguousSpaceHold).
+        if spaceHold.swallowsSpaceRepeat(event) { return true }
+
         // ⌘/⌃ combinations (⌘C copy, ⌘X cut, ⌘V paste, ⌃A …) are app/system shortcuts, never IME
         // input, so hand them straight back to the app. Without this the engine would treat ⌘C's
         // base letter "c" as the radical 金 and swallow the copy (issue #56); it also stops ⌘/⌃
@@ -688,28 +688,16 @@ final class InputController: IMKInputController {
             // swallow the FIRST Space of such a composition as that confirmation — the page and
             // the marked text stay exactly as they are, and the next Space / 1–9 / arrow behaves
             // as it always has.
-            if event.keyCode == 49,
-               KeyEventPolicy.spaceConfirmsStroke(enabled: Preferences.strokeConfirmationEnabled,
-                                                  autoCompletedCode: isAutoCompletedComposition,
-                                                  alreadyConfirmed: strokeConfirmed) {
-                strokeConfirmed = true
-                return true
-            }
             // 重碼時，空白鍵先不出字 (issue #189): the Microsoft 倉頡 habit. When the option is on and
             // a plain 倉頡 code matches more than one character, the first Space only holds the list
             // that is already on screen; 1–9 pick, and a second Space does what Space does with the
             // option off. A code with one match falls through and commits on this Space as before.
-            // While held, auto-repeats of that Space are swallowed, and a radical key commits the
-            // first candidate on screen and starts the next code instead of extending this one.
-            switch spaceHold.route(event, enabled: Preferences.ambiguousCodeSpaceHoldEnabled,
-                                   plainCangjie: engine is CangjieEngine
-                                       && !engine.composingText.contains("*"),
-                                   exactMatchCount: engine.exactCandidateCount,
-                                   alreadyConfirmed: strokeConfirmed) {
-            case .hold:
-                strokeConfirmed = true
-                return true
-            case .ignoreRepeat:
+            // While held, a radical or `*` commits the first candidate on screen and starts the
+            // next code instead of extending this one. AmbiguousSpaceHold decides all of it.
+            switch spaceHold.route(event, composition: .init(engine: engine),
+                                   holdEnabled: Preferences.ambiguousCodeSpaceHoldEnabled,
+                                   strokeConfirmationEnabled: Preferences.strokeConfirmationEnabled) {
+            case .swallow:
                 return true
             case .commitHeldThenRoute:
                 // No 聯想: the user is mid-typing, as in the 速成 third-radical rule. The commit
@@ -960,18 +948,7 @@ final class InputController: IMKInputController {
     private func resetCompositionState() {
         candidatePage = 0
         candidateHighlight = nil
-        strokeConfirmed = false
-        spaceHold.reset()
-    }
-
-    // Whether the active composition resolves to candidates before its code is complete: 速成
-    // (a first+last-radical shorthand), a 倉頡 code carrying the `*` wildcard, or one followed by
-    // completions. `*` has no radical glyph, so composingText shows it literally and it is
-    // visible here. These are exactly the compositions where Space is not a stroke confirmation
-    // (issue #61); plain 倉頡 types a determinate code, and 拼音 has its own key handling.
-    private var isAutoCompletedComposition: Bool {
-        engine is SimplexEngine || engine.composingText.contains("*")
-            || engine.exactCandidateCount < engine.candidates.count
+        spaceHold.compositionChanged()
     }
 
     // Pick the first candidate of the page on screen, so the commit that follows takes a character

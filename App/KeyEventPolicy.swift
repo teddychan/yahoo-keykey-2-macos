@@ -185,47 +185,101 @@ enum KeyEventPolicy {
     }
 }
 
-/// The issue-#189 hold as a key router: which keys it claims while a plain 倉頡 code with more
-/// than one match is held by its first Space. InputController keeps one per composition and calls
-/// `reset()` whenever the composition changes, so a hold never outlives the code it held.
-///
-/// Off (or with nothing held), every key routes `.none` and Space behaves exactly as before #189.
+/// Space routing on a code with candidates on screen: the issue-#61 stroke confirmation and the
+/// issue-#189 hold on an ambiguous 倉頡 code, as one decision that InputController only executes.
+/// InputController keeps one, asks `swallowsSpaceRepeat(_:)` first for every key-down, `route`
+/// in its candidate block, and calls `compositionChanged()` whenever the composition changes.
 struct AmbiguousSpaceHold {
+    /// What the controller knows about the composition when a key reaches its candidate block.
+    struct Composition: Equatable {
+        /// A 倉頡 code with no `*`: the only compositions the #189 hold applies to.
+        var plainCangjie: Bool
+        /// 速成, 倉頡 with `*`, or a code followed by completions: where #61 applies.
+        var autoCompleted: Bool
+        /// How many leading candidates match the code exactly; the rest are completions.
+        var exactMatchCount: Int
+
+        init(plainCangjie: Bool, autoCompleted: Bool, exactMatchCount: Int) {
+            self.plainCangjie = plainCangjie
+            self.autoCompleted = autoCompleted
+            self.exactMatchCount = exactMatchCount
+        }
+
+        init(engine: InputEngine) {
+            let wildcard = engine.composingText.contains("*")
+            self.init(plainCangjie: engine is CangjieEngine && !wildcard,
+                      autoCompleted: engine is SimplexEngine || wildcard
+                          || engine.exactCandidateCount < engine.candidates.count,
+                      exactMatchCount: engine.exactCandidateCount)
+        }
+    }
+
     enum Action: Equatable {
         /// Not this rule's key: route it as before.
         case none
-        /// The first Space on an ambiguous code: swallow it; the list stays as it is.
-        case hold
-        /// An auto-repeat of Space while the code is held: swallow it, so holding Space down does
-        /// not commit, type spaces or page 聯想 behind the press that held the list.
-        case ignoreRepeat
-        /// A radical key while the code is held: the held code is finished, so commit the first
-        /// candidate of the page on screen, then route the key from idle to start the next code
-        /// (the usual Microsoft 倉頡 behaviour). Appending it would make an unmatched code.
+        /// Swallow the key; the composition and the page on screen stay as they are.
+        case swallow
+        /// A code key while the code is held: commit the first candidate of the page on screen,
+        /// then route the key again from idle to start the next code.
         case commitHeldThenRoute
     }
 
+    /// Whether the first Space is holding this code's list (#189).
     private(set) var isHolding = false
+    /// Whether this composition has had its one swallowed Space, by #61 or #189.
+    private(set) var isConfirmed = false
+    /// Whether the Space key that held a code may still be down. It follows the physical press,
+    /// not the composition: a radical, a pick or Escape while Space is down ends the hold but not
+    /// the press, and its auto-repeats would otherwise commit the next code or type spaces.
+    private(set) var swallowsSpaceRepeats = false
 
-    mutating func route(_ event: NSEvent, enabled: Bool, plainCangjie: Bool, exactMatchCount: Int,
-                        alreadyConfirmed: Bool) -> Action {
+    /// Asked first for every key-down: true for an auto-repeat of the Space press that held a code,
+    /// which must reach nothing. Any fresh (non-repeat) Space press ends that, since every
+    /// auto-repeat follows the press that started it; so a key-up adds nothing and is not needed.
+    mutating func swallowsSpaceRepeat(_ event: NSEvent) -> Bool {
+        guard event.keyCode == 49 else { return false }
+        if !event.isARepeat { swallowsSpaceRepeats = false }
+        return swallowsSpaceRepeats
+    }
+
+    /// Asked for a key that reaches the candidate block (candidates on screen).
+    ///
+    /// Space: the first one on a code is swallowed when #61 confirms the strokes or #189 holds an
+    /// ambiguous plain 倉頡 code, and holds it whichever of the two took it. Later Spaces are the
+    /// controller's (page or commit), as with both options off.
+    /// While held, a key that extends a 倉頡 code (a–z radical or the `*` wildcard) finishes the
+    /// held code instead: appending would replace the list the user is holding with another code's
+    /// (wd + b is unmatched, wd + `*` a wildcard search).
+    mutating func route(_ event: NSEvent, composition: Composition, holdEnabled: Bool,
+                        strokeConfirmationEnabled: Bool) -> Action {
         if event.keyCode == 49 {
-            if isHolding { return event.isARepeat ? .ignoreRepeat : .none }
-            guard KeyEventPolicy.spaceHoldsAmbiguousCode(enabled: enabled, plainCangjie: plainCangjie,
-                                                         exactMatchCount: exactMatchCount,
-                                                         alreadyConfirmed: alreadyConfirmed)
-            else { return .none }
-            isHolding = true
-            return .hold
+            let holds = KeyEventPolicy.spaceHoldsAmbiguousCode(
+                enabled: holdEnabled, plainCangjie: composition.plainCangjie,
+                exactMatchCount: composition.exactMatchCount, alreadyConfirmed: isConfirmed)
+            let confirms = KeyEventPolicy.spaceConfirmsStroke(
+                enabled: strokeConfirmationEnabled, autoCompletedCode: composition.autoCompleted,
+                alreadyConfirmed: isConfirmed)
+            guard holds || confirms else { return .none }
+            isConfirmed = true
+            if holds {
+                isHolding = true
+                swallowsSpaceRepeats = true
+            }
+            return .swallow
         }
         if isHolding, let ch = event.characters, ch.count == 1, let c = ch.first,
-           c.isASCII, c.isLowercase {
+           CangjieEngine.radicals[c] != nil || c == "*" {
             return .commitHeldThenRoute
         }
         return .none
     }
 
-    mutating func reset() { isHolding = false }
+    /// The composition changed (a key, backspace, commit, cancel, engine swap). Ends the hold and
+    /// the confirmation; the repeat guard stays with the Space key until a fresh press.
+    mutating func compositionChanged() {
+        isHolding = false
+        isConfirmed = false
+    }
 }
 
 // Pure input-session-lifecycle decisions for InputController.
