@@ -3,7 +3,7 @@ import KeyKeyEngine
 
 // Pure decisions for InputController — key-event routing, input-session lifecycle, and whether
 // user learning shapes the candidate order — kept free of IMK/engine state so they can be
-// unit-tested. All three policies live in this one file because tools/build-app.sh compiles an
+// unit-tested. All of these policies live in this one file because tools/build-app.sh compiles an
 // explicit list of App/ sources; a separate file would need to be added there too.
 // See InputController.handle(_:client:).
 enum KeyEventPolicy {
@@ -37,8 +37,9 @@ enum KeyEventPolicy {
     /// instead of committing its first candidate (issue #189, the Microsoft 倉頡 habit).
     ///
     /// With the option on, the FIRST Space of a plain 倉頡 code that matches more than one character
-    /// is swallowed — the list is already on screen, and the user picks with 1–9 or a second Space,
-    /// which behave as before. A code with exactly one match still commits on the first Space.
+    /// is swallowed — the list is already on screen; 1–9 pick, and a second Space behaves as Space
+    /// does with the option off (it commits, or pages a list longer than one page). A code with
+    /// exactly one match still commits on the first Space.
     /// Shares the issue-#61 `alreadyConfirmed` flag, so at most one Space per composition is held.
     static func spaceHoldsAmbiguousCode(enabled: Bool, plainCangjie: Bool, exactMatchCount: Int,
                                         alreadyConfirmed: Bool) -> Bool {
@@ -182,6 +183,49 @@ enum KeyEventPolicy {
     static func associationSuffix(_ phrase: String) -> String {
         String(phrase.dropFirst())
     }
+}
+
+/// The issue-#189 hold as a key router: which keys it claims while a plain 倉頡 code with more
+/// than one match is held by its first Space. InputController keeps one per composition and calls
+/// `reset()` whenever the composition changes, so a hold never outlives the code it held.
+///
+/// Off (or with nothing held), every key routes `.none` and Space behaves exactly as before #189.
+struct AmbiguousSpaceHold {
+    enum Action: Equatable {
+        /// Not this rule's key: route it as before.
+        case none
+        /// The first Space on an ambiguous code: swallow it; the list stays as it is.
+        case hold
+        /// An auto-repeat of Space while the code is held: swallow it, so holding Space down does
+        /// not commit, type spaces or page 聯想 behind the press that held the list.
+        case ignoreRepeat
+        /// A radical key while the code is held: the held code is finished, so commit the first
+        /// candidate of the page on screen, then route the key from idle to start the next code
+        /// (the usual Microsoft 倉頡 behaviour). Appending it would make an unmatched code.
+        case commitHeldThenRoute
+    }
+
+    private(set) var isHolding = false
+
+    mutating func route(_ event: NSEvent, enabled: Bool, plainCangjie: Bool, exactMatchCount: Int,
+                        alreadyConfirmed: Bool) -> Action {
+        if event.keyCode == 49 {
+            if isHolding { return event.isARepeat ? .ignoreRepeat : .none }
+            guard KeyEventPolicy.spaceHoldsAmbiguousCode(enabled: enabled, plainCangjie: plainCangjie,
+                                                         exactMatchCount: exactMatchCount,
+                                                         alreadyConfirmed: alreadyConfirmed)
+            else { return .none }
+            isHolding = true
+            return .hold
+        }
+        if isHolding, let ch = event.characters, ch.count == 1, let c = ch.first,
+           c.isASCII, c.isLowercase {
+            return .commitHeldThenRoute
+        }
+        return .none
+    }
+
+    mutating func reset() { isHolding = false }
 }
 
 // Pure input-session-lifecycle decisions for InputController.

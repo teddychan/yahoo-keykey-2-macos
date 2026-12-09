@@ -42,6 +42,10 @@ final class InputController: IMKInputController {
     // Preferences.ambiguousCodeSpaceHoldEnabled). Reset alongside candidatePage whenever the
     // composition itself changes.
     private var strokeConfirmed = false
+    // The issue-#189 hold on an ambiguous 倉頡 code (Preferences.ambiguousCodeSpaceHoldEnabled):
+    // whether the first Space is holding the list, which decides what a repeat Space or a new
+    // radical does. Reset with strokeConfirmed.
+    private var spaceHold = AmbiguousSpaceHold()
     // Associated phrases (聯想) offered after committing a single character; empty when not in
     // association mode. Paged with `candidatePage`, shown in the same numbered candidate window.
     private var associations: [String] = []
@@ -691,18 +695,30 @@ final class InputController: IMKInputController {
                 strokeConfirmed = true
                 return true
             }
-            // 重碼時按空白鍵才選字 (issue #189): the Microsoft 倉頡 habit. When the option is on and a
-            // plain 倉頡 code matches more than one character, the first Space only holds the list
-            // that is already on screen; 1–9 or a second Space then pick as they always have. A code
-            // with one match falls through and commits on this Space as before.
-            if event.keyCode == 49,
-               KeyEventPolicy.spaceHoldsAmbiguousCode(enabled: Preferences.ambiguousCodeSpaceHoldEnabled,
-                                                      plainCangjie: engine is CangjieEngine
-                                                          && !engine.composingText.contains("*"),
-                                                      exactMatchCount: engine.exactCandidateCount,
-                                                      alreadyConfirmed: strokeConfirmed) {
+            // 重碼時，空白鍵先不出字 (issue #189): the Microsoft 倉頡 habit. When the option is on and
+            // a plain 倉頡 code matches more than one character, the first Space only holds the list
+            // that is already on screen; 1–9 pick, and a second Space does what Space does with the
+            // option off. A code with one match falls through and commits on this Space as before.
+            // While held, auto-repeats of that Space are swallowed, and a radical key commits the
+            // first candidate on screen and starts the next code instead of extending this one.
+            switch spaceHold.route(event, enabled: Preferences.ambiguousCodeSpaceHoldEnabled,
+                                   plainCangjie: engine is CangjieEngine
+                                       && !engine.composingText.contains("*"),
+                                   exactMatchCount: engine.exactCandidateCount,
+                                   alreadyConfirmed: strokeConfirmed) {
+            case .hold:
                 strokeConfirmed = true
                 return true
+            case .ignoreRepeat:
+                return true
+            case .commitHeldThenRoute:
+                // No 聯想: the user is mid-typing, as in the 速成 third-radical rule. The commit
+                // empties the composition and resets the hold, so the second pass starts fresh.
+                selectFirstCandidateOnScreen()
+                _ = commitCurrent(to: client)
+                return handle(event, client: sender)
+            case .none:
+                break
             }
             // SPACE pages to the next candidate page (wrapping last → first). On a
             // single page there is nothing to page, so fall through to the
@@ -945,6 +961,7 @@ final class InputController: IMKInputController {
         candidatePage = 0
         candidateHighlight = nil
         strokeConfirmed = false
+        spaceHold.reset()
     }
 
     // Whether the active composition resolves to candidates before its code is complete: 速成
