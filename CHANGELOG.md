@@ -2,8 +2,13 @@
 
 A plain-language list of changes in each version, newest first.
 
-## Unreleased
+## 2.20.2
 
+- Fixed the order of 倉頡 wildcard candidates. With 三代倉頡 selected, a `*` list such as 廿*木 was
+  sorted by code rather than by how common each character is, so 藥 was on page 8. Wildcard lists
+  and 顯示字根開頭相同的字 now put common characters first in both 三代 and 五代; a code typed in
+  full keeps Yahoo! KeyKey's original order in 三代. A character with two matching codes is listed
+  once.
 - Added an optional 倉頡 setting, 重碼時，空白鍵先不出字（微軟倉頡習慣）. When a code matches more than one character, the first Space keeps the candidate list open. A number key picks, a second Space works as usual (it types the first candidate, or turns the page when the matches fill more than one page), and typing the next radical (or the * wildcard) types the first candidate on screen. It stays off until you enable it.
 
 ## 2.20.1
