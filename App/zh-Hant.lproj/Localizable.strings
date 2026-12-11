@@ -71,3 +71,22 @@
 "keykey.uninstall.item.trash" = "將 Yahoo! KeyKey 2 移到垃圾桶";
 
 "keykey.backup.restoreConfirmation" = "要以此備份取代目前的設定嗎？還原的設定會立即套用。";
+
+"keykey.general.userPhrases" = "我的聯想詞";
+"keykey.general.userPhrasesOpen" = "開啟檔案";
+"keykey.general.userPhrasesReveal" = "在 Finder 中顯示";
+"keykey.general.userPhrasesReload" = "重新載入";
+"keykey.general.userPhrasesOnly" = "只用我的詞語";
+"keykey.general.userPhrasesHint" = "每行一個詞語，例如「雪糕」。\n修改後按「重新載入」。備份不包括這個檔案。";
+"keykey.general.userPhrasesStatus.missing" = "尚未建立檔案。按「開啟檔案」建立。";
+"keykey.general.userPhrasesStatus.read" = "已讀取 %@ 個詞語。";
+"keykey.general.userPhrasesStatus.readSkipped" = "已讀取 %1$@ 個詞語，略過 %2$@ 行（第 %3$@ 行）。";
+"keykey.general.userPhrasesStatus.readSkippedMore" = "已讀取 %1$@ 個詞語，略過 %2$@ 行（第 %3$@ 行…）。";
+"keykey.general.userPhrasesStatus.lineSeparator" = "、";
+"keykey.general.userPhrasesStatus.notUTF8" = "檔案不是 UTF-8 編碼，未載入。請在「文字編輯」中以 UTF-8 重新儲存。";
+"keykey.general.userPhrasesStatus.tooLarge" = "檔案超過 2 MB，未載入。";
+"keykey.general.userPhrasesStatus.unreadable" = "無法開啟檔案。";
+"keykey.general.userPhrasesStatus.cutShort" = "檔案超過 200,000 行，只讀取了前 200,000 行。";
+"keykey.general.userPhrasesStatus.fallback" = "目前改用內建詞語。";
+"keykey.general.userPhrasesStatus.join" = "%1$@%2$@";
+"keykey.uninstall.item.learningSettingsAndPhrases" = "刪除使用者學習資料、偏好設定與我的聯想詞";

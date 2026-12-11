@@ -71,3 +71,22 @@
 "keykey.uninstall.item.trash" = "Переместить Yahoo! KeyKey 2 в Корзину";
 
 "keykey.backup.restoreConfirmation" = "Заменить текущие настройки этой резервной копией? Восстановленные настройки применятся сразу.";
+
+"keykey.general.userPhrases" = "Мои ассоциативные фразы";
+"keykey.general.userPhrasesOpen" = "Открыть файл";
+"keykey.general.userPhrasesReveal" = "Показать в Finder";
+"keykey.general.userPhrasesReload" = "Загрузить снова";
+"keykey.general.userPhrasesOnly" = "Только мои фразы";
+"keykey.general.userPhrasesHint" = "Одна фраза в строке, например 雪糕.\nПосле изменений нажмите «Загрузить снова». Резервные копии не включают этот файл.";
+"keykey.general.userPhrasesStatus.missing" = "Файла пока нет. Нажмите «Открыть файл», чтобы создать его.";
+"keykey.general.userPhrasesStatus.read" = "Прочитано фраз: %@.";
+"keykey.general.userPhrasesStatus.readSkipped" = "Прочитано фраз: %1$@. Пропущено строк: %2$@ (%3$@).";
+"keykey.general.userPhrasesStatus.readSkippedMore" = "Прочитано фраз: %1$@. Пропущено строк: %2$@ (%3$@…).";
+"keykey.general.userPhrasesStatus.lineSeparator" = ", ";
+"keykey.general.userPhrasesStatus.notUTF8" = "Файл не в кодировке UTF-8, поэтому он не загружен. Сохраните его заново в UTF-8 в TextEdit.";
+"keykey.general.userPhrasesStatus.tooLarge" = "Файл больше 2 МБ, поэтому он не загружен.";
+"keykey.general.userPhrasesStatus.unreadable" = "Не удаётся открыть файл.";
+"keykey.general.userPhrasesStatus.cutShort" = "В файле больше 200 000 строк; прочитаны только первые 200 000.";
+"keykey.general.userPhrasesStatus.fallback" = "Пока используются встроенные фразы.";
+"keykey.general.userPhrasesStatus.join" = "%1$@ %2$@";
+"keykey.uninstall.item.learningSettingsAndPhrases" = "Удалить данные обучения, настройки и мои ассоциативные фразы";

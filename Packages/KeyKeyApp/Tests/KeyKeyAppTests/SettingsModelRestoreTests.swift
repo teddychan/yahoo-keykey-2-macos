@@ -92,6 +92,7 @@ final class SettingsModelRestoreTests: XCTestCase {
             (\.ambiguousCodeSpaceHold, "ambiguousCodeSpaceHoldEnabled", true),
             (\.completions, "completionsEnabled", true),
             (\.adaptiveCandidateOrder, "adaptiveCandidateOrderEnabled", false),
+            (\.userPhrasesOnly, "userPhrasesOnlyEnabled", true),
         ]
         let invalidations = bindings.map { binding in
             let invalidation = expectation(description: "restored binding " + binding.1)

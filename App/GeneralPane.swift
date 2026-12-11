@@ -37,6 +37,13 @@ private struct GeneralPaneView: View {
                 Toggle(L("keykey.general.shiftSpaceFullWidthSpace"), isOn: $model.shiftSpaceFullWidthSpace)
                     .dragonAnnotation(LocalizedStringKey(L("keykey.general.shiftSpaceFullWidthSpaceHint")))
                 Toggle(L("keykey.general.associatedPhrases"), isOn: $model.associatedPhrases)
+                #if KEYKEY_USER_PHRASES
+                // My own 聯想 phrases (issue #188), Debug builds only. Disabled while 聯想字詞 is off.
+                UserPhrasesRow(model: userPhrases, onlyMine: model.userPhrasesOnly)
+                    .disabled(!model.associatedPhrases)
+                Toggle(L("keykey.general.userPhrasesOnly"), isOn: $model.userPhrasesOnly)
+                    .disabled(!model.associatedPhrases)
+                #endif
                 Toggle(L("keykey.general.associationContinuationOnly"), isOn: $model.associationContinuationOnly)
                     .dragonAnnotation(LocalizedStringKey(L("keykey.general.associationContinuationOnlyHint")))
                 Picker(L("keykey.general.associationTrigger"), selection: $model.associationTrigger) {
@@ -120,7 +127,63 @@ private struct GeneralPaneView: View {
     // Shared, not @State: the pane is rebuilt whenever the language changes, and a fresh model
     // would lose the result of an install still waiting on its password prompt.
     private var installation: InstallationModel { .shared }
+
+    #if KEYKEY_USER_PHRASES
+    private var userPhrases: UserPhrasesModel { .shared }
+    #endif
 }
+
+#if KEYKEY_USER_PHRASES
+extension UserPhrasesModel {
+    // Shared, like InstallationModel, so a pane rebuilt for a language change keeps its reading.
+    static let shared = UserPhrasesModel(store: SharedResources.shared.userPhrases)
+}
+
+// 我的聯想詞: the label, the status on its own line in the secondary colour, then 開啟檔案,
+// 在 Finder 中顯示 and 重新載入, three equal actions. The status updates in place after a reload,
+// with no alert. Opening the pane reloads the file if it changed since the last load.
+private struct UserPhrasesRow: View {
+    @Bindable var model: UserPhrasesModel
+    let onlyMine: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L("keykey.general.userPhrases"))
+            Text(model.reading.status(onlyMine: onlyMine, locale: .autoupdatingCurrent, localized: { L($0) }))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Button(L("keykey.general.userPhrasesOpen")) { open() }
+                Button(L("keykey.general.userPhrasesReveal")) { reveal() }
+                Button(L("keykey.general.userPhrasesReload")) { Task { await model.reload() } }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .dragonAnnotation(LocalizedStringKey(L("keykey.general.userPhrasesHint")))
+        .task { await model.paneAppeared() }
+    }
+
+    // Opens the file in the default app for .txt (normally TextEdit), creating it from the
+    // commented template first if there is none.
+    private func open() {
+        guard let url = try? model.fileToOpen() else {
+            NSLog("YahooKeyKey: could not create %@", model.fileURL.path)
+            return
+        }
+        NSWorkspace.shared.open(url)
+    }
+
+    // The file in Finder, or its folder while there is no file yet.
+    private func reveal() {
+        let url = model.fileURL
+        if FileManager.default.fileExists(atPath: url.path) {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        } else {
+            NSWorkspace.shared.open(url.deletingLastPathComponent())
+        }
+    }
+}
+#endif
 
 // The 安裝 section: where this copy is installed, and the one-shot move to /Library/Input Methods
 // that keeps KeyKey usable while another app holds secure input (see SystemInstall).

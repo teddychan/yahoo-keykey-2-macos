@@ -71,3 +71,22 @@
 "keykey.uninstall.item.trash" = "Yahoo! KeyKey 2 をゴミ箱に入れる";
 
 "keykey.backup.restoreConfirmation" = "現在の設定をこのバックアップで置き換えますか？復元した設定はすぐに適用されます。";
+
+"keykey.general.userPhrases" = "自分の連想語";
+"keykey.general.userPhrasesOpen" = "ファイルを開く";
+"keykey.general.userPhrasesReveal" = "Finder に表示";
+"keykey.general.userPhrasesReload" = "再読み込み";
+"keykey.general.userPhrasesOnly" = "自分の語句だけを使う";
+"keykey.general.userPhrasesHint" = "1 行に 1 語句、例：「雪糕」。\n編集したら「再読み込み」をクリックします。バックアップにこのファイルは含まれません。";
+"keykey.general.userPhrasesStatus.missing" = "ファイルはまだありません。「ファイルを開く」をクリックすると作成されます。";
+"keykey.general.userPhrasesStatus.read" = "%@ 個の語句を読み込みました。";
+"keykey.general.userPhrasesStatus.readSkipped" = "%1$@ 個の語句を読み込み、%2$@ 行をスキップしました（%3$@ 行目）。";
+"keykey.general.userPhrasesStatus.readSkippedMore" = "%1$@ 個の語句を読み込み、%2$@ 行をスキップしました（%3$@ 行目…）。";
+"keykey.general.userPhrasesStatus.lineSeparator" = "、";
+"keykey.general.userPhrasesStatus.notUTF8" = "ファイルが UTF-8 ではないため、読み込みませんでした。「テキストエディット」で UTF-8 として保存し直してください。";
+"keykey.general.userPhrasesStatus.tooLarge" = "ファイルが 2 MB を超えているため、読み込みませんでした。";
+"keykey.general.userPhrasesStatus.unreadable" = "ファイルを開けません。";
+"keykey.general.userPhrasesStatus.cutShort" = "ファイルが 200,000 行を超えているため、最初の 200,000 行だけを読み込みました。";
+"keykey.general.userPhrasesStatus.fallback" = "現在は内蔵の語句を使っています。";
+"keykey.general.userPhrasesStatus.join" = "%1$@%2$@";
+"keykey.uninstall.item.learningSettingsAndPhrases" = "学習データ、環境設定、自分の連想語を削除する";
