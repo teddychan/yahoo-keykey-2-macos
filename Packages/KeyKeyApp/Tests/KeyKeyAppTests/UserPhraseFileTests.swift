@@ -6,6 +6,11 @@ import KeyKeyEngine
 // My own 聯想 phrases (issue #188), the Debug-only App side: the file, its status line, the
 // store SharedResources reads from on each commit, and the Settings model. Every file lives in a
 // temporary folder, never in the real Library.
+//
+// Behind the flag like the code it tests, so a release-configuration build of this package still
+// compiles. PreferencesTests.testTheUserPhraseFlagIsOnInDebugTestBuilds fails if the flag goes
+// missing from a debug build, so these tests can't vanish without notice.
+#if KEYKEY_USER_PHRASES
 final class UserPhraseFileTests: XCTestCase {
     private var folder: URL!
 
@@ -82,6 +87,28 @@ final class UserPhraseFileTests: XCTestCase {
         try write("雪糕\n")
         try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: fileURL.path)
         XCTAssertEqual(UserPhraseFile.read(at: fileURL).outcome, .unreadable)
+    }
+
+    // A named pipe would block the open until something writes to it, holding up SharedResources
+    // and so the first input controller. Anything but a regular file is refused without opening it.
+    func testANamedPipeIsRefusedWithoutBlocking() throws {
+        let url = fileURL
+        XCTAssertEqual(mkfifo(url.path, 0o644), 0)
+        let done = expectation(description: "read returned")
+        let result = UnsafeSendableBox<UserPhraseReading.Outcome?>(nil)
+        Thread.detachNewThread {
+            result.value = UserPhraseFile.read(at: url).outcome
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 2)
+        XCTAssertEqual(result.value, .unreadable)
+    }
+
+    func testASymlinkToAPhraseFileIsReadThroughTheLink() throws {
+        let target = folder.appendingPathComponent("elsewhere.txt")
+        try Data("雪糕\n".utf8).write(to: target)
+        try FileManager.default.createSymbolicLink(at: fileURL, withDestinationURL: target)
+        XCTAssertEqual(UserPhraseFile.read(at: fileURL).phrases, ["雪糕"])
     }
 
     func testAnEmptyFileIsReadWithNothingInIt() throws {
@@ -372,3 +399,9 @@ final class UserPhraseFileTests: XCTestCase {
         }
     }
 }
+
+private final class UnsafeSendableBox<Value>: @unchecked Sendable {
+    var value: Value
+    init(_ value: Value) { self.value = value }
+}
+#endif

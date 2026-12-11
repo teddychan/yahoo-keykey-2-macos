@@ -206,8 +206,22 @@ final class SettingsModel {
 
     @ObservationIgnored private let onCangjieVersionChange: () -> Void
 
+    #if KEYKEY_USER_PHRASES
+    // Never removed, like zhuyinLayoutObserver: the input menu's 聯想字詞 writes Preferences
+    // directly, and the 我的聯想詞 rows are disabled from that value.
+    @ObservationIgnored private var associatedPhrasesObserver: NSObjectProtocol?
+    #endif
+
     init(onCangjieVersionChange: @escaping () -> Void) {
         self.onCangjieVersionChange = onCangjieVersionChange
+        #if KEYKEY_USER_PHRASES
+        associatedPhrasesObserver = NotificationCenter.default.addObserver(
+            forName: .associatedPhrasesToggled, object: nil, queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            MainActor.assumeIsolated { self.preferencesRevision &+= 1 }
+        }
+        #endif
         zhuyinLayoutObserver = NotificationCenter.default.addObserver(
             forName: .zhuyinLayoutChanged, object: nil, queue: .main
         ) { [weak self] _ in

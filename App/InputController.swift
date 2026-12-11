@@ -355,6 +355,9 @@ final class InputController: IMKInputController {
 
     @objc private func toggleAssociated() {
         Preferences.associatedPhrasesEnabled.toggle()
+        #if KEYKEY_USER_PHRASES
+        NotificationCenter.default.post(name: .associatedPhrasesToggled, object: nil)
+        #endif
     }
 
     @objc private func toggleFullWidth() {

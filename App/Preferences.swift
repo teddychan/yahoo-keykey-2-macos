@@ -210,4 +210,9 @@ extension Notification.Name {
     // rebuilt in SharedResources for it — the ㄅ半 table is the same whichever keyboard types it,
     // so only the live engines need swapping (see InputController.rebuildActiveEngine).
     static let zhuyinLayoutChanged = Notification.Name("YahooKeyKeyZhuyinLayoutChanged")
+    #if KEYKEY_USER_PHRASES
+    // Posted after the input menu flips 聯想字詞, so an open Settings window greys the 我的聯想詞
+    // rows out (or back in). Debug builds only, with the rows it serves.
+    static let associatedPhrasesToggled = Notification.Name("YahooKeyKeyAssociatedPhrasesToggled")
+    #endif
 }

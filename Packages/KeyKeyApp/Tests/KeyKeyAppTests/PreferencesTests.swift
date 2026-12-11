@@ -133,6 +133,16 @@ final class PreferencesTests: XCTestCase {
         XCTAssertFalse(Preferences.shiftSpaceFullWidthSpaceEnabled)
     }
 
+    // Package.swift defines KEYKEY_USER_PHRASES for the debug configuration, and every test of the
+    // Debug-only phrase file sits behind it. This fails if the define goes missing, rather than
+    // letting those tests drop out of the run without a word.
+    func testTheUserPhraseFlagIsOnInDebugTestBuilds() {
+        #if DEBUG && !KEYKEY_USER_PHRASES
+        XCTFail("KEYKEY_USER_PHRASES is not defined in a debug build of Packages/KeyKeyApp")
+        #endif
+    }
+
+    #if KEYKEY_USER_PHRASES
     // 只用我的詞語 (issue #188, Debug builds only): registered off, and round-trips.
     func testUserPhrasesOnlyIsRegisteredOffAndRoundTrips() {
         defaults.removeObject(forKey: "userPhrasesOnlyEnabled")
@@ -146,6 +156,7 @@ final class PreferencesTests: XCTestCase {
         Preferences.userPhrasesOnlyEnabled = false
         XCTAssertFalse(Preferences.userPhrasesOnlyEnabled)
     }
+    #endif
 
     // Issue #85: this is the one new toggle that defaults ON, so the registered default is what
     // an existing install relies on. Written explicitly rather than removing the key and reading,

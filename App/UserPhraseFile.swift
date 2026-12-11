@@ -48,8 +48,14 @@ enum UserPhraseFile {
         guard fileManager.fileExists(atPath: url.path) else {
             return UserPhraseReading(outcome: .missing, modificationDate: nil)
         }
-        let attributes = try? fileManager.attributesOfItem(atPath: url.path)
+        // Through a symlink to what it points at, so the size and date are the file's own.
+        let attributes = try? fileManager.attributesOfItem(atPath: url.resolvingSymlinksInPath().path)
         let modified = attributes?[.modificationDate] as? Date
+        // Only a regular file is opened: opening a named pipe would block until something wrote
+        // to it, holding up SharedResources and every input controller waiting on it.
+        guard attributes?[.type] as? FileAttributeType == .typeRegular else {
+            return UserPhraseReading(outcome: .unreadable, modificationDate: modified)
+        }
         // Checked from the size before reading, so a huge file is never read into memory.
         if let size = attributes?[.size] as? Int, size > UserPhraseList.maxFileBytes {
             return UserPhraseReading(outcome: .tooLarge, modificationDate: modified)
@@ -176,7 +182,9 @@ final class UserPhraseStore: @unchecked Sendable {
     @discardableResult
     func reloadIfFileChanged() -> Bool {
         reloadLock.withLock {
-            let attributes = try? FileManager.default.attributesOfItem(atPath: fileURL.path)
+            // The same resolved file UserPhraseFile.read takes its date from.
+            let attributes = try? FileManager.default.attributesOfItem(
+                atPath: fileURL.resolvingSymlinksInPath().path)
             let modified = attributes?[.modificationDate] as? Date
             let exists = attributes != nil
             let last = reading
