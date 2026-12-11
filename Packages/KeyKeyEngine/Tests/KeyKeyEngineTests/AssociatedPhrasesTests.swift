@@ -100,4 +100,91 @@ final class AssociatedPhrasesTests: XCTestCase {
         XCTAssertEqual(ap.associations(for: "甲", usageCount: { $0 == "甲丙" ? 1 : 0 }),
                        ["甲丙", "甲乙"])
     }
+
+    // MARK: the per-character limit (issue #188)
+
+    // 25 phrases for 甲, scored so 甲01 is best and 甲25 worst.
+    private static let twentyFive = (1...25).map { n in
+        "ㄐ 甲\(String(format: "%02d", n)) -\(Double(n))"
+    }.joined(separator: "\n")
+
+    func testTheDefaultLimitIsStillTwentyPerCharacter() {
+        let ap = AssociatedPhrases(text: Self.twentyFive)
+        XCTAssertEqual(ap.associations(for: "甲").count, 20)
+        XCTAssertEqual(ap.associations(for: "甲").last, "甲20")
+    }
+
+    func testAHigherLimitKeepsThatManyBestFirst() {
+        let lines = Self.twentyFive.split(separator: "\n")
+        XCTAssertEqual(AssociatedPhrases(lines: lines, maxPerCharacter: 60).associations(for: "甲").count, 25)
+        let twentyTwo = AssociatedPhrases(lines: lines, maxPerCharacter: 22).associations(for: "甲")
+        XCTAssertEqual(twentyTwo.count, 22)
+        XCTAssertEqual(twentyTwo.first, "甲01")
+        XCTAssertEqual(twentyTwo.last, "甲22")
+    }
+
+    // MARK: merging the user's phrases (issue #188)
+
+    private static let builtIn = AssociatedPhrases(text: """
+    ㄐㄧㄣ-ㄊㄧㄢ 今天 -3.20000000
+    ㄐㄧㄣ-ㄖˋ 今日 -4.00000000
+    ㄐㄧㄣ-ㄨㄢˇ 今晚 -5.00000000
+    ㄇㄠ-ㄇㄧ 貓咪 -4.00000000
+    """)
+
+    func testUserPhrasesComeFirstInFileOrderThenBuiltInByScore() {
+        let merged = Self.builtIn.merging(userPhrases: ["今年", "雪糕", "今早"], onlyUser: false)
+        XCTAssertEqual(merged.associations(for: "今"), ["今年", "今早", "今天", "今日", "今晚"])
+        XCTAssertEqual(merged.associations(for: "雪"), ["雪糕"])
+        XCTAssertEqual(merged.associations(for: "貓"), ["貓咪"])
+    }
+
+    func testAPhraseInBothListsAppearsOnceAtTheUsersPosition() {
+        let merged = Self.builtIn.merging(userPhrases: ["今年", "今晚"], onlyUser: false)
+        XCTAssertEqual(merged.associations(for: "今"), ["今年", "今晚", "今天", "今日"])
+    }
+
+    func testOnlyUserPhrasesDropTheBuiltInList() {
+        let merged = Self.builtIn.merging(userPhrases: ["今年", "今晚"], onlyUser: true)
+        XCTAssertEqual(merged.associations(for: "今"), ["今年", "今晚"])
+        XCTAssertEqual(merged.associations(for: "貓"), [])
+    }
+
+    func testOnlyUserPhrasesWithNoneFallBackToTheBuiltInList() {
+        let merged = Self.builtIn.merging(userPhrases: [], onlyUser: true)
+        XCTAssertEqual(merged.associations(for: "今"), ["今天", "今日", "今晚"])
+        XCTAssertEqual(merged.associations(for: "貓"), ["貓咪"])
+    }
+
+    func testMergingNoUserPhrasesChangesNothing() {
+        let merged = Self.builtIn.merging(userPhrases: [], onlyUser: false)
+        XCTAssertEqual(merged.associations(for: "今"), Self.builtIn.associations(for: "今"))
+        XCTAssertEqual(merged.associations(for: "貓"), Self.builtIn.associations(for: "貓"))
+    }
+
+    func testUserPhrasesAreNotCappedPerCharacter() {
+        let mine = (1...50).map { "雪\($0)" }
+        let merged = Self.builtIn.merging(userPhrases: mine, onlyUser: false)
+        XCTAssertEqual(merged.associations(for: "雪"), mine)
+    }
+
+    // MARK: learning with the user's phrases
+
+    func testWithNoPicksTheUsersOrderIsExact() {
+        let merged = Self.builtIn.merging(userPhrases: ["今早", "今年"], onlyUser: false)
+        XCTAssertEqual(merged.associations(for: "今", usageCount: { _ in 0 }),
+                       ["今早", "今年", "今天", "今日", "今晚"])
+    }
+
+    func testAPickedBuiltInPhraseRisesAboveUnpickedUserPhrases() {
+        let merged = Self.builtIn.merging(userPhrases: ["今早", "今年"], onlyUser: false)
+        XCTAssertEqual(merged.associations(for: "今", usageCount: { $0 == "今晚" ? 2 : 0 }),
+                       ["今晚", "今早", "今年", "今天", "今日"])
+    }
+
+    func testEqualCountsKeepUserPhrasesBeforeBuiltInOnes() {
+        let merged = Self.builtIn.merging(userPhrases: ["今早", "今年"], onlyUser: false)
+        XCTAssertEqual(merged.associations(for: "今", usageCount: { _ in 3 }),
+                       ["今早", "今年", "今天", "今日", "今晚"])
+    }
 }

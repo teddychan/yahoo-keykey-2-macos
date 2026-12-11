@@ -190,6 +190,27 @@ final class RealAdaptiveOrderingTests: XCTestCase {
         XCTAssertEqual(f.associations.associations(for: "關") { $0 == "係" ? 99 : 0 }, baseline)
     }
 
+    // Issue #188: the phrases the reporter wanted, against the real model. At today's 20 per
+    // character 亞裔 (rank 27) and 西醫 (rank 28) are cut at load; the Debug-only limit of 60 keeps
+    // them. 意大利 is not in the model at all (Taiwan writes 義大利), so only a user file brings it.
+    func testRealSixtyPerCharacterReachesTheReportersPhrases() throws {
+        guard let dataURL = url("Resources/data.txt") else {
+            throw XCTSkip("Resources/data.txt not present")
+        }
+        let text = try String(contentsOf: dataURL, encoding: .utf8)
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: true)
+        let twenty = AssociatedPhrases(lines: lines)
+        let sixty = AssociatedPhrases(lines: lines, maxPerCharacter: 60)
+        XCTAssertFalse(twenty.associations(for: "亞").contains("亞裔"))
+        XCTAssertFalse(twenty.associations(for: "西").contains("西醫"))
+        XCTAssertTrue(sixty.associations(for: "亞").contains("亞裔"))
+        XCTAssertTrue(sixty.associations(for: "西").contains("西醫"))
+        XCTAssertFalse(sixty.associations(for: "意").contains("意大利"))
+        XCTAssertEqual(sixty.associations(for: "西").count, 60)
+        // The first 20 of the longer list are today's list, in today's order.
+        XCTAssertEqual(Array(sixty.associations(for: "西").prefix(20)), twenty.associations(for: "西"))
+    }
+
     // MARK: - A fresh store changes nothing, anywhere (the baseline guarantee)
 
     func testAFreshStoreLeavesEveryRealListByteForByteUnchanged() throws {
