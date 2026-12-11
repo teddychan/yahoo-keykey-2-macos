@@ -10,6 +10,8 @@
 "keykey.general.fullWidthPunctuation" = "Полноширинная пунктуация";
 "keykey.general.shiftSpaceFullWidthSpace" = "Shift + Пробел вводит полноширинный пробел";
 "keykey.general.shiftSpaceFullWidthSpaceHint" = "Для 倉頡, 速成, 注音 и 拼音: Shift + Пробел вводит полноширинный пробел (　) шириной в один китайский иероглиф, а не действует как обычный Пробел. Всё, что вы набираете в этот момент, сначала подтверждается.";
+"keykey.general.capsLockSwitch" = "Caps Lock (клавиша 中/英) переключает китайский и английский";
+"keykey.general.capsLockSwitchHint" = "Когда индикатор Caps Lock горит, вы вводите английский текст, а когда погашен, снова китайский. Если параметр включён, для заглавной буквы удерживайте Shift. Если при переключении на KeyKey Caps Lock уже горит, ввод начнётся на английском.";
 "keykey.general.associatedPhrases" = "Ассоциативные фразы (聯想)";
 "keykey.general.associationContinuationOnly" = "Показывать в ассоциативных фразах только продолжение";
 "keykey.general.associationContinuationOnlyHint" = "Показывать 係／心／於 вместо 關係, как в оригинальном Yahoo! KeyKey. Вводимый текст не меняется.";

@@ -36,6 +36,8 @@ private struct GeneralPaneView: View {
                 Toggle(L("keykey.general.fullWidthPunctuation"), isOn: $model.fullWidthPunctuation)
                 Toggle(L("keykey.general.shiftSpaceFullWidthSpace"), isOn: $model.shiftSpaceFullWidthSpace)
                     .dragonAnnotation(LocalizedStringKey(L("keykey.general.shiftSpaceFullWidthSpaceHint")))
+                Toggle(L("keykey.general.capsLockSwitch"), isOn: $model.capsLockSwitch)
+                    .dragonAnnotation(LocalizedStringKey(L("keykey.general.capsLockSwitchHint")))
                 Toggle(L("keykey.general.associatedPhrases"), isOn: $model.associatedPhrases)
                 #if KEYKEY_USER_PHRASES
                 // My own 聯想 phrases (issue #188), Debug builds only. Disabled while 聯想字詞 is off.

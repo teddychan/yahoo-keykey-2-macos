@@ -10,6 +10,8 @@
 "keykey.general.fullWidthPunctuation" = "全角标点";
 "keykey.general.shiftSpaceFullWidthSpace" = "Shift + 空格键输入全角空格";
 "keykey.general.shiftSpaceFullWidthSpaceHint" = "适用于仓颉、速成、注音与拼音：按 Shift + 空格键会输入一个全角空格（　），宽度与一个汉字相同，而不是当作普通的空格键。正在组字时，会先确认当前的字。";
+"keykey.general.capsLockSwitch" = "以 Caps Lock（中／英）键切换中英文";
+"keykey.general.capsLockSwitchHint" = "Caps Lock 亮灯时输入英文，熄灯时回到中文。开启后，输入大写字母要按住 Shift。切换到 KeyKey 时若 Caps Lock 已亮灯，会从英文开始。";
 "keykey.general.associatedPhrases" = "联想词（聯想）";
 "keykey.general.associationContinuationOnly" = "联想只显示后续字";
 "keykey.general.associationContinuationOnlyHint" = "显示「系／心／于」而非「关系」，与原版 Yahoo! KeyKey 一致。实际输入的字不变。";

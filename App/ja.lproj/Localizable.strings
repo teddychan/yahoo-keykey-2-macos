@@ -10,6 +10,8 @@
 "keykey.general.fullWidthPunctuation" = "全角の句読点";
 "keykey.general.shiftSpaceFullWidthSpace" = "Shift + スペースで全角スペースを入力";
 "keykey.general.shiftSpaceFullWidthSpaceHint" = "倉頡・速成・注音・拼音に適用されます。Shift + スペースキーで、通常のスペースの代わりに漢字 1 文字分の幅の全角スペース（　）を入力します。入力中の文字は先に確定されます。";
+"keykey.general.capsLockSwitch" = "Caps Lock（中／英）キーで中国語と英語を切り替える";
+"keykey.general.capsLockSwitchHint" = "Caps Lock のランプが点灯しているときは英語を入力し、消灯すると中国語に戻ります。オンにすると、大文字は Shift を押しながら入力します。KeyKey に切り替えたときに Caps Lock がすでに点灯していれば、英語から始まります。";
 "keykey.general.associatedPhrases" = "連想入力（聯想）";
 "keykey.general.associationContinuationOnly" = "連想候補に続きの文字だけを表示";
 "keykey.general.associationContinuationOnlyHint" = "「關係」ではなく「係／心／於」を表示します（オリジナルの Yahoo! KeyKey と同じ）。確定される文字は変わりません。";

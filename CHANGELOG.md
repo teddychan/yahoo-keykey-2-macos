@@ -12,6 +12,13 @@ method, and each one gets a version entry of its own when it ships.
   聯想字詞. The built-in 聯想 list also keeps 60 phrases per character instead of 20, so 亞裔 and 西醫 can
   be reached.
 
+## Unreleased
+
+- Added an optional setting, 以 Caps Lock（中／英）鍵切換中英文, under 設定… ▸ 一般 ▸ 輸入. With it
+  on, Caps Lock switches between English and Chinese: light on types English, light off goes back
+  to Chinese. English letters come out in lowercase, and Shift types a capital. Pressing Caps Lock
+  while composing types the first candidate on screen. It stays off until you enable it.
+
 ## 2.20.2
 
 - Fixed the order of 倉頡 wildcard candidates. With 三代倉頡 selected, a `*` list such as 廿*木 was

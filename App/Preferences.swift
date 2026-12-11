@@ -43,6 +43,7 @@ enum Preferences {
         static let zhuyinLayout = "zhuyinLayout"
         static let zhuyinSmartEnabled = "zhuyinSmartEnabled"
         static let shiftSpaceFullWidthSpaceEnabled = "shiftSpaceFullWidthSpaceEnabled"
+        static let capsLockSwitchEnabled = "capsLockSwitchEnabled"
         #if KEYKEY_USER_PHRASES
         // Longer than 15 bytes on purpose: tools/build-app.sh looks for it in the release binary,
         // and a shorter literal is packed into the instructions where `strings` can't see it.
@@ -72,6 +73,7 @@ enum Preferences {
             Key.zhuyinLayout: ZhuyinLayout.dachen.rawValue,
             Key.zhuyinSmartEnabled: false,
             Key.shiftSpaceFullWidthSpaceEnabled: false,
+            Key.capsLockSwitchEnabled: false,
         ])
         #if KEYKEY_USER_PHRASES
         UserDefaults.standard.register(defaults: [Key.userPhrasesOnlyEnabled: false])
@@ -190,6 +192,14 @@ enum Preferences {
     static var shiftSpaceFullWidthSpaceEnabled: Bool {
         get { UserDefaults.standard.bool(forKey: Key.shiftSpaceFullWidthSpaceEnabled) }
         set { UserDefaults.standard.set(newValue, forKey: Key.shiftSpaceFullWidthSpaceEnabled) }
+    }
+
+    // When true, Caps Lock switches between 中文 and English (issues #203, #205): with the light
+    // on KeyKey types English, with it off the active input method (see CapsLockSwitch). Off by
+    // default, because it takes Caps Lock away as a way to type capitals while KeyKey is active.
+    static var capsLockSwitchEnabled: Bool {
+        get { UserDefaults.standard.bool(forKey: Key.capsLockSwitchEnabled) }
+        set { UserDefaults.standard.set(newValue, forKey: Key.capsLockSwitchEnabled) }
     }
 
     #if KEYKEY_USER_PHRASES

@@ -47,6 +47,16 @@ final class SettingsModel {
         set { Preferences.shiftSpaceFullWidthSpaceEnabled = newValue }
     }
 
+    // 以 Caps Lock（中／英）鍵切換中英文 (issues #203, #205). A plain toggle like the one above;
+    // InputController reads Preferences live on every key event.
+    var capsLockSwitch: Bool {
+        get {
+            _ = preferencesRevision
+            return Preferences.capsLockSwitchEnabled
+        }
+        set { Preferences.capsLockSwitchEnabled = newValue }
+    }
+
     var associatedPhrases: Bool {
         get {
             _ = preferencesRevision
