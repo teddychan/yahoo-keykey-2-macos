@@ -282,6 +282,53 @@ struct AmbiguousSpaceHold {
     }
 }
 
+/// Caps Lock as the 中/英 switch (issues #203, #205), one decision InputController only executes.
+/// With 以 Caps Lock（中／英）鍵切換中英文 on, the Caps Lock state carried by each event is the mode:
+/// on is English, off is Chinese. Nothing is stored, so the mode cannot drift from the light.
+enum CapsLockSwitch {
+    enum Action: Equatable {
+        /// Finish what is on screen (commit the first candidate on screen, or dismiss 聯想), then
+        /// hand the event to the app.
+        case finishThenPass
+        /// Hand the event to the app and change nothing.
+        case pass
+        /// Not English mode: the key goes on through handle() exactly as without this option.
+        case route
+        /// An English letter: finish what is on screen, then KeyKey types this text itself.
+        case finishThenInsert(String)
+    }
+
+    /// Caps Lock's virtual key code (kVK_CapsLock).
+    static let capsLockKeyCode: UInt16 = 57
+
+    /// The events InputController asks IMK for: modifier changes too, which is how a Caps Lock
+    /// press reaches an input method. Not tied to the option, which can change mid-session.
+    static let recognizedEvents: NSEvent.EventTypeMask = [.keyDown, .flagsChanged]
+
+    static func route(_ event: NSEvent, enabled: Bool) -> Action {
+        if event.type == .flagsChanged {
+            // Reads only keyCode and modifierFlags: `characters` and `isARepeat` raise on a
+            // flagsChanged event, and in an input method that takes typing down in every app.
+            let turnedOn = enabled && event.keyCode == capsLockKeyCode
+                && event.modifierFlags.contains(.capsLock)
+            return turnedOn ? .finishThenPass : .pass
+        }
+        guard event.type == .keyDown else { return .pass }
+        guard enabled, event.modifierFlags.contains(.capsLock) else { return .route }
+        // English mode. KeyKey types letters itself: handed to the app, a letter would come out
+        // in capitals, because the app applies Caps Lock and on a Mac Shift does not undo it.
+        // ⌥ (and ⌘/⌃, which handle() already let through) leave the letter to the app.
+        if event.modifierFlags.intersection([.control, .option, .command]).isEmpty,
+           let raw = event.charactersIgnoringModifiers, raw.count == 1, let letter = raw.first,
+           letter.isASCII, letter.isLetter {
+            let shift = event.modifierFlags.contains(.shift)
+            return .finishThenInsert(shift ? raw.uppercased() : raw.lowercased())
+        }
+        // Digits, punctuation, Space, Return, Tab, Delete, arrows, Esc: half-width, from the app.
+        return .finishThenPass
+    }
+}
+
 // Pure input-session-lifecycle decisions for InputController.
 // See InputController.deactivateServer(_:).
 enum SessionEndPolicy {

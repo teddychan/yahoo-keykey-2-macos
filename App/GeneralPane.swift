@@ -36,6 +36,8 @@ private struct GeneralPaneView: View {
                 Toggle(L("keykey.general.fullWidthPunctuation"), isOn: $model.fullWidthPunctuation)
                 Toggle(L("keykey.general.shiftSpaceFullWidthSpace"), isOn: $model.shiftSpaceFullWidthSpace)
                     .dragonAnnotation(LocalizedStringKey(L("keykey.general.shiftSpaceFullWidthSpaceHint")))
+                Toggle(L("keykey.general.capsLockSwitch"), isOn: $model.capsLockSwitch)
+                    .dragonAnnotation(LocalizedStringKey(L("keykey.general.capsLockSwitchHint")))
                 Toggle(L("keykey.general.associatedPhrases"), isOn: $model.associatedPhrases)
                 Toggle(L("keykey.general.associationContinuationOnly"), isOn: $model.associationContinuationOnly)
                     .dragonAnnotation(LocalizedStringKey(L("keykey.general.associationContinuationOnlyHint")))

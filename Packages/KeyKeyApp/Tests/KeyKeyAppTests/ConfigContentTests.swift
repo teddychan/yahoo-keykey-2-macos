@@ -225,6 +225,38 @@ final class ConfigContentTests: XCTestCase {
         }
     }
 
+    // The Caps Lock switch row (issues #203, #205): its label and hint in every locale, and the
+    // zh-Hant text exactly as product and design signed it off (full-width brackets and slash).
+    func testCapsLockSwitchRowIsTranslatedEverywhereWithTheApprovedChineseText() throws {
+        var dir = URL(fileURLWithPath: #filePath)
+        var found: URL?
+        for _ in 0..<8 {
+            dir = dir.deletingLastPathComponent()
+            if FileManager.default.fileExists(atPath: dir.appendingPathComponent("App/GeneralPane.swift").path) {
+                found = dir.appendingPathComponent("App")
+                break
+            }
+        }
+        guard let appDir = found else { throw XCTSkip("App/ not present above this package") }
+
+        func table(_ locale: String) -> [String: String] {
+            let url = appDir.appendingPathComponent("\(locale).lproj/Localizable.strings")
+            return NSDictionary(contentsOf: url) as? [String: String] ?? [:]
+        }
+        let locales = shippedLocalizations(in: appDir)
+        XCTAssertEqual(locales.count, 8)
+        for locale in locales {
+            for key in ["keykey.general.capsLockSwitch", "keykey.general.capsLockSwitchHint"] {
+                XCTAssertNotNil(table(locale)[key], "\(locale) lacks \(key)")
+            }
+        }
+        let chinese = table("zh-Hant")
+        XCTAssertEqual(chinese["keykey.general.capsLockSwitch"], "以 Caps Lock（中／英）鍵切換中英文")
+        XCTAssertEqual(chinese["keykey.general.capsLockSwitchHint"],
+                       "Caps Lock 亮燈時輸入英文，熄燈時回到中文。開啟後，輸入大寫字母要按住 Shift。"
+                           + "切換到 KeyKey 時若 Caps Lock 已亮燈，會從英文開始。")
+    }
+
     /// The locale codes KeyKey ships its own strings in, read from the `.lproj` directories.
     private func shippedLocalizations(in appDir: URL) -> Set<String> {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: appDir.path)) ?? []
