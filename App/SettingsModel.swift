@@ -52,7 +52,14 @@ final class SettingsModel {
             _ = preferencesRevision
             return Preferences.associatedPhrasesEnabled
         }
-        set { Preferences.associatedPhrasesEnabled = newValue }
+        set {
+            Preferences.associatedPhrasesEnabled = newValue
+            #if KEYKEY_USER_PHRASES
+            // The 我的聯想詞 rows are disabled from this value, outside its own Toggle, so they need
+            // to hear the change.
+            preferencesRevision &+= 1
+            #endif
+        }
     }
 
     // 聯想只顯示接續字 (v2.2.0 feature): show only the continuation after the committed character
@@ -136,7 +143,11 @@ final class SettingsModel {
             _ = preferencesRevision
             return Preferences.userPhrasesOnlyEnabled
         }
-        set { Preferences.userPhrasesOnlyEnabled = newValue }
+        // The status line reads this too (it adds the fallback sentence), so it must hear the change.
+        set {
+            Preferences.userPhrasesOnlyEnabled = newValue
+            preferencesRevision &+= 1
+        }
     }
     #endif
 

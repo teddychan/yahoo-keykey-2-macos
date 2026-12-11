@@ -31,14 +31,16 @@ public struct UserPhraseList: Equatable {
     }
 
     init(text: String) {
-        // "\r\n" is one Character in Swift, so this splits LF, CRLF and CR alike.
-        var lines = text.split(omittingEmptySubsequences: false) {
+        // "\r\n" is one Character in Swift, so this splits LF, CRLF and CR alike. At most maxLines
+        // splits, so a file of two million blank lines never becomes two million substrings: the
+        // last piece is then everything after line maxLines.
+        var lines = text.split(maxSplits: Self.maxLines, omittingEmptySubsequences: false) {
             $0 == "\n" || $0 == "\r" || $0 == "\r\n"
         }
         // A final line ending ends the last line; it does not start one more.
         if lines.last?.isEmpty == true { lines.removeLast() }
         wasCutShort = lines.count > Self.maxLines
-        if wasCutShort { lines.removeLast(lines.count - Self.maxLines) }
+        if wasCutShort { lines.removeLast() }
 
         var phrases: [String] = []
         var seen = Set<String>()
