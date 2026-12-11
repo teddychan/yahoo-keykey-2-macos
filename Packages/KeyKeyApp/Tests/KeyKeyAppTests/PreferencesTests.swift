@@ -170,6 +170,13 @@ final class PreferencesTests: XCTestCase {
         XCTAssertFalse(Preferences.capsLockSwitchEnabled)
     }
 
+    // An unregistered key also reads false, so check the registration itself.
+    func testCapsLockSwitchIsRegisteredOff() {
+        Preferences.registerDefaults()
+        let registered = defaults.volatileDomain(forName: UserDefaults.registrationDomain)
+        XCTAssertEqual(registered["capsLockSwitchEnabled"] as? Bool, false)
+    }
+
     // Issue #85: this is the one new toggle that defaults ON, so the registered default is what
     // an existing install relies on. Written explicitly rather than removing the key and reading,
     // because `bool(forKey:)` on a truly absent key with no registration returns false — the
