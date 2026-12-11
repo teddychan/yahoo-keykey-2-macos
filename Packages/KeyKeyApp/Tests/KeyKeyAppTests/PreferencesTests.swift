@@ -133,6 +133,20 @@ final class PreferencesTests: XCTestCase {
         XCTAssertFalse(Preferences.shiftSpaceFullWidthSpaceEnabled)
     }
 
+    // 只用我的詞語 (issue #188, Debug builds only): registered off, and round-trips.
+    func testUserPhrasesOnlyIsRegisteredOffAndRoundTrips() {
+        defaults.removeObject(forKey: "userPhrasesOnlyEnabled")
+        defer { defaults.removeObject(forKey: "userPhrasesOnlyEnabled") }
+        Preferences.registerDefaults()
+        XCTAssertEqual(defaults.object(forKey: "userPhrasesOnlyEnabled") as? Bool, false)
+        XCTAssertFalse(Preferences.userPhrasesOnlyEnabled)
+        Preferences.userPhrasesOnlyEnabled = true
+        XCTAssertTrue(Preferences.userPhrasesOnlyEnabled)
+        XCTAssertTrue(defaults.bool(forKey: "userPhrasesOnlyEnabled"))
+        Preferences.userPhrasesOnlyEnabled = false
+        XCTAssertFalse(Preferences.userPhrasesOnlyEnabled)
+    }
+
     // Issue #85: this is the one new toggle that defaults ON, so the registered default is what
     // an existing install relies on. Written explicitly rather than removing the key and reading,
     // because `bool(forKey:)` on a truly absent key with no registration returns false — the

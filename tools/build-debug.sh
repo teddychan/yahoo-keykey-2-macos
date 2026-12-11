@@ -100,6 +100,18 @@ echo "==> Building with SwiftPM (debug)"
 # build being tested. The release build is -O.
 swift build -c debug --product YahooKeyKey2
 
+echo "==> Checking the binary carries the Debug-only 聯想 phrase file"
+# The positive control for the release check in tools/build-app.sh: Package.swift defines
+# KEYKEY_USER_PHRASES for this configuration, so this binary must carry the marker the feature
+# logs. Without this check the release check would pass on any binary, even one where the
+# marker had moved. UserPhraseFileTests keeps the name the same as the app's.
+USER_PHRASES_MARKER="KEYKEY_USER_PHRASES_COMPILED_IN"
+BINARY_STRINGS=$(strings -a "$BIN/$EXECUTABLE_NAME")
+if [[ "$BINARY_STRINGS" != *"$USER_PHRASES_MARKER"* ]]; then
+  echo "error: $BIN/$EXECUTABLE_NAME lacks $USER_PHRASES_MARKER: the Debug-only 聯想 phrase file was not compiled in" >&2
+  exit 1
+fi
+
 echo "==> Assembling $APP"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"

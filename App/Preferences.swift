@@ -43,6 +43,11 @@ enum Preferences {
         static let zhuyinLayout = "zhuyinLayout"
         static let zhuyinSmartEnabled = "zhuyinSmartEnabled"
         static let shiftSpaceFullWidthSpaceEnabled = "shiftSpaceFullWidthSpaceEnabled"
+        #if KEYKEY_USER_PHRASES
+        // Longer than 15 bytes on purpose: tools/build-app.sh looks for it in the release binary,
+        // and a shorter literal is packed into the instructions where `strings` can't see it.
+        static let userPhrasesOnlyEnabled = "userPhrasesOnlyEnabled"
+        #endif
     }
 
     static let minFontSize: CGFloat = 14
@@ -68,6 +73,9 @@ enum Preferences {
             Key.zhuyinSmartEnabled: false,
             Key.shiftSpaceFullWidthSpaceEnabled: false,
         ])
+        #if KEYKEY_USER_PHRASES
+        UserDefaults.standard.register(defaults: [Key.userPhrasesOnlyEnabled: false])
+        #endif
     }
 
     static var candidateFontSize: CGFloat {
@@ -183,6 +191,16 @@ enum Preferences {
         get { UserDefaults.standard.bool(forKey: Key.shiftSpaceFullWidthSpaceEnabled) }
         set { UserDefaults.standard.set(newValue, forKey: Key.shiftSpaceFullWidthSpaceEnabled) }
     }
+
+    #if KEYKEY_USER_PHRASES
+    // 只用我的詞語 (issue #188, Debug builds only): the 聯想 list offers only the phrases in the
+    // user's file, or the built-in list when the file has none. Off by default. Read on every
+    // commit, so a change applies to the next 聯想 list.
+    static var userPhrasesOnlyEnabled: Bool {
+        get { UserDefaults.standard.bool(forKey: Key.userPhrasesOnlyEnabled) }
+        set { UserDefaults.standard.set(newValue, forKey: Key.userPhrasesOnlyEnabled) }
+    }
+    #endif
 }
 
 extension Notification.Name {

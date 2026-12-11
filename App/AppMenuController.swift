@@ -125,13 +125,20 @@ final class AppMenuController {
     private var uninstallConfig: UninstallConfig {
         let library = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library")
         let bundleID = Bundle.main.bundleIdentifier ?? Self.releaseBundleID
+        // The support folder below holds the Debug build's 我的聯想詞.txt too (issue #188), so the
+        // checklist names it where that feature is compiled in.
+        #if KEYKEY_USER_PHRASES
+        let learningItem = L("keykey.uninstall.item.learningSettingsAndPhrases")
+        #else
+        let learningItem = L("keykey.uninstall.item.learningAndSettings")
+        #endif
         return UninstallConfig(
             appName: AboutConfig.appName,
             bundleID: bundleID,
             suiteNames: [],
             checklistItems: [
                 L("keykey.uninstall.item.inputSources"),
-                L("keykey.uninstall.item.learningAndSettings"),
+                learningItem,
                 // An all-users copy (root:wheel in /Library/Input Methods) cannot be trashed from
                 // here; since DragonKit 4.1.2 the kit refuses before removing anything and says how
                 // to remove it instead, so the checklist needs no special case.

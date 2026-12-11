@@ -71,3 +71,22 @@
 "keykey.uninstall.item.trash" = "Yahoo! KeyKey 2를 휴지통으로 이동";
 
 "keykey.backup.restoreConfirmation" = "현재 설정을 이 백업으로 바꾸시겠습니까? 복원한 설정은 즉시 적용됩니다.";
+
+"keykey.general.userPhrases" = "나의 연상 구절";
+"keykey.general.userPhrasesOpen" = "파일 열기";
+"keykey.general.userPhrasesReveal" = "Finder에서 보기";
+"keykey.general.userPhrasesReload" = "다시 불러오기";
+"keykey.general.userPhrasesOnly" = "내 구절만 사용";
+"keykey.general.userPhrasesHint" = "한 줄에 구절 하나씩 씁니다(예: 雪糕).\n편집한 후 '다시 불러오기'를 클릭하십시오. 백업에는 이 파일이 포함되지 않습니다.";
+"keykey.general.userPhrasesStatus.missing" = "아직 파일이 없습니다. '파일 열기'를 클릭하면 만들어집니다.";
+"keykey.general.userPhrasesStatus.read" = "구절 %@개를 읽었습니다.";
+"keykey.general.userPhrasesStatus.readSkipped" = "구절 %1$@개를 읽고 %2$@줄을 건너뛰었습니다(%3$@번째 줄).";
+"keykey.general.userPhrasesStatus.readSkippedMore" = "구절 %1$@개를 읽고 %2$@줄을 건너뛰었습니다(%3$@번째 줄…).";
+"keykey.general.userPhrasesStatus.lineSeparator" = ", ";
+"keykey.general.userPhrasesStatus.notUTF8" = "파일이 UTF-8이 아니어서 불러오지 않았습니다. 텍스트 편집기에서 UTF-8로 다시 저장하십시오.";
+"keykey.general.userPhrasesStatus.tooLarge" = "파일이 2MB를 넘어 불러오지 않았습니다.";
+"keykey.general.userPhrasesStatus.unreadable" = "파일을 열 수 없습니다.";
+"keykey.general.userPhrasesStatus.cutShort" = "파일이 200,000줄을 넘어 처음 200,000줄만 읽었습니다.";
+"keykey.general.userPhrasesStatus.fallback" = "지금은 내장 구절을 사용합니다.";
+"keykey.general.userPhrasesStatus.join" = "%1$@ %2$@";
+"keykey.uninstall.item.learningSettingsAndPhrases" = "사용자 학습 데이터, 환경설정 및 나의 연상 구절 삭제";

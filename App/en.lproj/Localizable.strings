@@ -71,3 +71,22 @@
 "keykey.uninstall.item.trash" = "Move Yahoo! KeyKey 2 to the Trash";
 
 "keykey.backup.restoreConfirmation" = "Replace your current settings with this backup? The restored settings apply immediately.";
+
+"keykey.general.userPhrases" = "My associated phrases";
+"keykey.general.userPhrasesOpen" = "Open File";
+"keykey.general.userPhrasesReveal" = "Show in Finder";
+"keykey.general.userPhrasesReload" = "Reload";
+"keykey.general.userPhrasesOnly" = "Use only my phrases";
+"keykey.general.userPhrasesHint" = "One phrase per line, such as 雪糕.\nClick Reload after editing. Backups don't include this file.";
+"keykey.general.userPhrasesStatus.missing" = "No file yet. Click Open File to create it.";
+"keykey.general.userPhrasesStatus.read" = "Phrases read: %@.";
+"keykey.general.userPhrasesStatus.readSkipped" = "Phrases read: %1$@. Lines skipped: %2$@ (%3$@).";
+"keykey.general.userPhrasesStatus.readSkippedMore" = "Phrases read: %1$@. Lines skipped: %2$@ (%3$@…).";
+"keykey.general.userPhrasesStatus.lineSeparator" = ", ";
+"keykey.general.userPhrasesStatus.notUTF8" = "The file isn't UTF-8, so it wasn't loaded. Save it again as UTF-8 in TextEdit.";
+"keykey.general.userPhrasesStatus.tooLarge" = "The file is over 2 MB, so it wasn't loaded.";
+"keykey.general.userPhrasesStatus.unreadable" = "The file can't be opened.";
+"keykey.general.userPhrasesStatus.cutShort" = "The file has more than 200,000 lines; only the first 200,000 were read.";
+"keykey.general.userPhrasesStatus.fallback" = "Using the built-in phrases for now.";
+"keykey.general.userPhrasesStatus.join" = "%1$@ %2$@";
+"keykey.uninstall.item.learningSettingsAndPhrases" = "Delete user-learning data, preferences and my associated phrases";
