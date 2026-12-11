@@ -17,7 +17,7 @@ let package = Package(
     products: [.executable(name: "YahooKeyKey2", targets: ["YahooKeyKey2"])],
     dependencies: [
         .package(path: "Packages/KeyKeyEngine"),
-        .package(url: "https://github.com/teddychan/dragon-kit", exact: "4.5.1"),
+        .package(url: "https://github.com/teddychan/dragon-kit", exact: "4.6.0"),
         .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.9.0"),
     ],
     targets: [
