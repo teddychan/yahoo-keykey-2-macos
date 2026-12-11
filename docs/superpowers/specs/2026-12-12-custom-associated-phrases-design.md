@@ -2,24 +2,24 @@
 
 **Date:** 2026-12-12
 **Issue:** [#188](https://github.com/teddychan/yahoo-keykey-2-macos/issues/188) (let users add or replace 聯想 phrases)
-**Status:** Signed off 2026-12-12 by Steve (product) and Jony (design), with the changes below. Built in
-Debug builds only; Teddy tests it by hand after the team signs off the build.
+**Status:** Signed off 2026-12-12 by product and design, with the changes below. Built in Debug builds only;
+the owner tests it by hand after the team signs off the build.
 **Release:** built and tested in Debug builds only. It stays out of every release build until the owner has
 tested it by hand after the team signs off. A feature flag keeps it out (see "Keeping it out of releases").
 
 ## Sign-off changes (these override the draft below)
 
-Steve (product):
+Product:
 
 - The 60-per-character built-in limit applies only where `KEYKEY_USER_PHRASES` is defined. Release builds keep
-  20 until Teddy's OK.
+  20 until the owner's OK.
 - Learning: an often-picked built-in phrase may rise above the user's unpicked phrases. With learning off, the
   user's phrases stay on top in file order.
 - Reload at launch, from 重新載入, and when the 一般 pane opens after the file changed. No file watcher.
 - 只用我的詞語 with no usable phrases falls back to the built-in list, and Settings says so.
 - Uninstall keeps deleting the file. Nothing is posted on #188.
 
-Jony (design), replacing the mockup under "Settings UI":
+Design, replacing the mockup under "Settings UI":
 
 - Two rows under 聯想字詞 in 一般 ▸ 輸入, both disabled while 聯想字詞 is off.
 - 我的聯想詞: the status on its own line under the label, secondary colour, normal weight, then 開啟檔案,
