@@ -54,10 +54,16 @@ enum UserPhraseFile {
         if let size = attributes?[.size] as? Int, size > UserPhraseList.maxFileBytes {
             return UserPhraseReading(outcome: .tooLarge, modificationDate: modified)
         }
-        guard let data = try? Data(contentsOf: url) else {
+        // Read at most one byte past the limit: the file may have grown, or been replaced, since
+        // the size check.
+        let data: Data
+        do {
+            let handle = try FileHandle(forReadingFrom: url)
+            defer { try? handle.close() }
+            data = try handle.read(upToCount: UserPhraseList.maxFileBytes + 1) ?? Data()
+        } catch {
             return UserPhraseReading(outcome: .unreadable, modificationDate: modified)
         }
-        // It may have grown between the size check and the read.
         if data.count > UserPhraseList.maxFileBytes {
             return UserPhraseReading(outcome: .tooLarge, modificationDate: modified)
         }
@@ -162,23 +168,35 @@ final class UserPhraseStore: @unchecked Sendable {
     }
 
     func reload() {
-        let next = Self.snapshot(of: UserPhraseFile.read(at: fileURL), builtIn: builtIn)
-        lock.withLock { current = next }
-        Self.log(next.reading)
+        reloadLock.withLock { readAndPublish() }
     }
 
     /// Reloads only when the file's modification date differs from the last read (a file that
     /// appeared or disappeared counts). True when it reloaded.
     @discardableResult
     func reloadIfFileChanged() -> Bool {
-        let attributes = try? FileManager.default.attributesOfItem(atPath: fileURL.path)
-        let modified = attributes?[.modificationDate] as? Date
-        let exists = attributes != nil
-        let last = reading
-        let existed = last.outcome != .missing
-        guard exists != existed || modified != last.modificationDate else { return false }
-        reload()
-        return true
+        reloadLock.withLock {
+            let attributes = try? FileManager.default.attributesOfItem(atPath: fileURL.path)
+            let modified = attributes?[.modificationDate] as? Date
+            let exists = attributes != nil
+            let last = reading
+            let existed = last.outcome != .missing
+            guard exists != existed || modified != last.modificationDate else { return false }
+            readAndPublish()
+            return true
+        }
+    }
+
+    // Reloads run one at a time, each reading the file only once the one before has published.
+    // Two overlapping reads (the pane appearing while 重新載入 runs) could otherwise publish in
+    // the order they finished, leaving an older read of the file in place. `lock` stays separate
+    // so a commit's table read never waits on a file read.
+    private let reloadLock = NSLock()
+
+    private func readAndPublish() {
+        let next = Self.snapshot(of: UserPhraseFile.read(at: fileURL), builtIn: builtIn)
+        lock.withLock { current = next }
+        Self.log(next.reading)
     }
 
     private static func snapshot(of reading: UserPhraseReading, builtIn: AssociatedPhrases) -> Snapshot {

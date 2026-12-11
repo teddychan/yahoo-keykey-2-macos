@@ -119,6 +119,30 @@ final class SettingsModelRestoreTests: XCTestCase {
         XCTAssertEqual(defaults.persistentDomain(forName: domain)! as NSDictionary, restored as NSDictionary)
     }
 
+    // The 我的聯想詞 rows are disabled while 聯想字詞 is off, and their status adds a sentence when
+    // 只用我的詞語 is on with nothing read. Both read these toggles from outside the Toggle, so
+    // setting one must invalidate the views that read it, not only the switch itself.
+    @MainActor
+    func testSettingTheTogglesTheUserPhraseRowsReadInvalidatesThem() async {
+        let model = SettingsModel(onCangjieVersionChange: {})
+        let toggles: [(ReferenceWritableKeyPath<SettingsModel, Bool>, String)] = [
+            (\.associatedPhrases, "associatedPhrases"),
+            (\.userPhrasesOnly, "userPhrasesOnly"),
+        ]
+        for (toggle, name) in toggles {
+            let changed = expectation(description: "setting \(name) invalidates its readers")
+            withObservationTracking {
+                _ = model[keyPath: toggle]
+            } onChange: {
+                changed.fulfill()
+            }
+            let before = model[keyPath: toggle]
+            model[keyPath: toggle] = !before
+            await fulfillment(of: [changed], timeout: 1)
+            XCTAssertEqual(model[keyPath: toggle], !before)
+        }
+    }
+
     @MainActor
     func testInputMenuSmartSelectionChangeInvalidatesTheSettingsBinding() async {
         let model = SettingsModel(onCangjieVersionChange: {})

@@ -179,7 +179,10 @@ private struct UserPhrasesRow: View {
         if FileManager.default.fileExists(atPath: url.path) {
             NSWorkspace.shared.activateFileViewerSelecting([url])
         } else {
-            NSWorkspace.shared.open(url.deletingLastPathComponent())
+            // A fresh Debug profile may not have its support folder yet; KeyKey owns it, so make it.
+            let folder = url.deletingLastPathComponent()
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            NSWorkspace.shared.open(folder)
         }
     }
 }
