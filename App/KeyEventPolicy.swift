@@ -317,7 +317,8 @@ enum CapsLockSwitch {
         guard enabled, event.modifierFlags.contains(.capsLock) else { return .route }
         // English mode. KeyKey types letters itself: handed to the app, a letter would come out
         // in capitals, because the app applies Caps Lock and on a Mac Shift does not undo it.
-        // ⌥ (and ⌘/⌃, which handle() already let through) leave the letter to the app.
+        // ⌥, ⌘ and ⌃ leave the key to the app: ⌥ characters as on ABC, ⌘/⌃ as shortcuts. handle()
+        // asks this before its ⌘/⌃ guard, so a shortcut also finishes a composition first.
         if event.modifierFlags.intersection([.control, .option, .command]).isEmpty,
            let raw = event.charactersIgnoringModifiers, raw.count == 1, let letter = raw.first,
            letter.isASCII, letter.isLetter {

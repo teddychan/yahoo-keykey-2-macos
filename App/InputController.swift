@@ -436,20 +436,21 @@ final class InputController: IMKInputController {
         // other branch for that reason; a fresh Space press ends it (AmbiguousSpaceHold).
         if spaceHold.swallowsSpaceRepeat(event) { return true }
 
+        // English mode (the Caps Lock switch on, the light on): KeyKey types letters itself and
+        // hands every other key to the app half-width, ⌘/⌃ shortcuts included, before 臨時英數,
+        // 全形空白, 聯想 and the engines. Each key first finishes anything still on screen, in case
+        // a Caps Lock press never reached us, so not even ⌘V lands over a live composition. With
+        // the option off or the light off, the key routes as before.
+        if let consumed = execute(CapsLockSwitch.route(event, enabled: Preferences.capsLockSwitchEnabled),
+                                  client: client) {
+            return consumed
+        }
+
         // ⌘/⌃ combinations (⌘C copy, ⌘X cut, ⌘V paste, ⌃A …) are app/system shortcuts, never IME
         // input, so hand them straight back to the app. Without this the engine would treat ⌘C's
         // base letter "c" as the radical 金 and swallow the copy (issue #56); it also stops ⌘/⌃
         // with Space/Return/arrows from being eaten by the paging/commit branches below.
         if KeyEventPolicy.isSystemShortcut(event.modifierFlags) { return false }
-
-        // English mode (the Caps Lock switch on, the light on): KeyKey types letters itself and
-        // hands every other key to the app half-width, before 臨時英數, 全形空白, 聯想 and the
-        // engines. Each key first finishes anything still on screen, in case a Caps Lock press
-        // never reached us. With the option off or the light off, the key routes as before.
-        if let consumed = execute(CapsLockSwitch.route(event, enabled: Preferences.capsLockSwitchEnabled),
-                                  client: client) {
-            return consumed
-        }
 
         // 臨時英數 (quick English), classic Yahoo! KeyKey style: Shift + a letter (and no other
         // modifier) emits that English letter directly. Case follows CAPS LOCK, not Shift — Shift

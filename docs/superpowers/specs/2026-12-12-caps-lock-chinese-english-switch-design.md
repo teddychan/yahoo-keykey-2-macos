@@ -67,7 +67,7 @@ What we don't repeat:
 | Composing in 倉頡 with Space holding the list (重碼時，空白鍵先不出字, `ambiguousCodeSpaceHoldEnabled`) | Same: the first candidate of the page on screen is committed, as typing the next radical does. |
 | Composing in 速成 or 倉頡 `*` before Space has confirmed the strokes (以空白鍵確認字根) | Same: the first candidate of the page on screen is committed. |
 | Composing in 注音 | Commits the first candidate of the page on screen. |
-| Composing in 拼音 or 智慧選字 注音 | Commits the whole phrase as shown, as Return does. |
+| Composing in 拼音 or 智慧選字 注音 | Commits the whole phrase as shown, with each word's current choice. (Unlike Return, it never picks a 智慧注音 candidate highlighted with the arrows.) |
 | Composing with no candidates (a code that matches nothing) | Whatever focus loss does today: `commitCurrent`, which commits what the engine returns. |
 | 聯想 suggestions on screen | Dismisses them. Nothing is inserted. |
 
@@ -88,7 +88,7 @@ method as before.
 | Shift + a letter | KeyKey types it in uppercase. |
 | Digits, punctuation, Space, Shift + Space, Return, Tab, Delete, arrows, Esc | Handed to the app untouched (`return false`): half-width, as on the ABC keyboard. |
 | ⌥ + a key | Handed to the app untouched, so ⌥ characters work as on ABC. |
-| ⌘ or ⌃ + a key | Handed to the app, as today (`KeyEventPolicy.isSystemShortcut`). |
+| ⌘ or ⌃ + a key | Handed to the app, as today, after anything still composing is finished. |
 
 English mode is plain half-width English. 全形標點, 臨時英數, Shift + Space 全形空白, 聯想 and every engine are
 skipped. A full-width English mode (全形英數) is out of scope.
@@ -248,8 +248,10 @@ and later show that indicator; check that it still appears on macOS 27.)*
      ([NSEvent.charactersIgnoringModifiers](https://developer.apple.com/documentation/appkit/nsevent/charactersignoringmodifiers)),
      and WebKit and Firefox both crashed on exactly this with flagsChanged events. In an input method that
      crash takes typing down in every app. That is the main new risk.
-  2. Then the existing `guard event.type == .keyDown`, the Space auto-repeat guard and the ⌘/⌃ guard, unchanged.
-  3. **English mode**, straight after the ⌘/⌃ guard and before 臨時英數: execute `route`'s answer for the
+  2. Then the existing `guard event.type == .keyDown` and the Space auto-repeat guard, unchanged.
+  3. **English mode**, straight after the Space auto-repeat guard and before the ⌘/⌃ guard (so a ⌘/⌃
+     shortcut after a missed press also finishes the composition before it reaches the app; Codex review,
+     round 1) and before 臨時英數: execute `route`'s answer for the
      key-down. `.route` goes on as before. Otherwise first finish anything still composing or suggested (the
      same code as step 1; normally a no-op, see below), then `.finishThenInsert` → `insertText`,
      `return true`; `.finishThenPass` → `return false`.
@@ -317,7 +319,8 @@ What the check needs:
   - Turning Caps Lock on counts as a session end for the existing *SessionEndLeavesNothingBehind* and
     *ComposedTextIsNeverDropped* rules.
 - **Negative controls**, each of which must fail: drop the commit on the press; let English-mode letters return
-  false; move the flagsChanged branch below a line that reads `characters`; skip step 3.
+  false; move the flagsChanged branch below a line that reads `characters`; skip step 3; move step 3 below
+  the ⌘/⌃ guard (a ⌘V after a missed press then lands over the composition).
 - **Afterwards:** move the check's sync commit and update its coverage table to the new `handle` lines.
 
 ## Tests to write
@@ -336,8 +339,10 @@ Unit tests in `Packages/KeyKeyApp/Tests/KeyKeyAppTests/`:
     arrow, ⌥ + a letter and a non-ASCII character → `.finishThenPass`.
   - In handle()'s order with a real `CangjieEngine` and `AmbiguousSpaceHold`: Caps Lock while Space holds a
     重碼 list commits the first candidate on screen, the held Space's auto-repeats stay swallowed, English
-    letters follow, and Caps Lock off goes back to radicals. A letter or a comma after a missed press commits
-    the composition first.
+    letters follow, and Caps Lock off goes back to radicals. A letter, a comma, ⌘V or ⌃V after a missed
+    press commits the composition first; with the light off ⌘V leaves it alone, as on main.
+  - These drive the real `CapsLockSwitch` in a copy of handle()'s order, not `InputController` itself, which
+    needs a live IMKServer. The key-routing model check is what runs the real `handle`.
 - `PreferencesTests`: `capsLockSwitchEnabled` is registered false and round-trips. Add the key to the
   registered-keys lists the file already checks.
 - `SettingsModelRestoreTests`: add `(\.capsLockSwitch, "capsLockSwitchEnabled", true)`.
