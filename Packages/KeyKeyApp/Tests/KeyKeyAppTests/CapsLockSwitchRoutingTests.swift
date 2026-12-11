@@ -145,6 +145,8 @@ final class CapsLockSwitchRoutingTests: XCTestCase {
             key("å", keyCode: 0, [.capsLock, .option], ignoringModifiers: "a"),   // ⌥ as on ABC
             key("Å", keyCode: 0, [.capsLock, .option, .shift], ignoringModifiers: "A"),
             key("é", keyCode: 14, .capsLock, ignoringModifiers: "é"),            // not ASCII
+            key("v", keyCode: 9, [.capsLock, .command]),                          // ⌘V
+            key("\u{1}", keyCode: 0, [.capsLock, .control], ignoringModifiers: "a"), // ⌃A
         ]
         for event in others {
             XCTAssertEqual(CapsLockSwitch.route(event, enabled: true), .finishThenPass,
@@ -182,6 +184,7 @@ final class CapsLockSwitchRoutingTests: XCTestCase {
             case .route:
                 break
             }
+            if KeyEventPolicy.isSystemShortcut(event.modifierFlags) { return false }
             if !engine.candidates.isEmpty,
                hold.route(event, composition: .init(engine: engine), holdEnabled: true,
                           strokeConfirmationEnabled: false) == .swallow {
@@ -237,6 +240,28 @@ final class CapsLockSwitchRoutingTests: XCTestCase {
         XCTAssertTrue(session.handle(key("A", keyCode: 0, .capsLock, ignoringModifiers: "a")))
         XCTAssertEqual(session.output, "果a")
         XCTAssertEqual(session.engine.composingText, "")
+    }
+
+    func testAShortcutAfterAMissedPressCommitsTheCompositionBeforeTheAppGetsIt() {
+        // ⌘V would otherwise paste over the marked text while 田木 and its window stay live.
+        for shortcut: NSEvent.ModifierFlags in [.command, .control] {
+            let session = Session()
+            XCTAssertTrue(session.handle(key("w", keyCode: 13)))
+            XCTAssertTrue(session.handle(key("d", keyCode: 2)))
+            XCTAssertFalse(session.handle(key("v", keyCode: 9, shortcut.union(.capsLock))))
+            XCTAssertEqual(session.output, "果", "\(shortcut)")
+            XCTAssertEqual(session.passed, [9])
+            XCTAssertEqual(session.engine.composingText, "")
+        }
+    }
+
+    func testWithTheLightOffAShortcutStillLeavesTheCompositionAlone() {
+        // As on main: ⌘/⌃ go to the app and the composition stays.
+        let session = Session()
+        XCTAssertTrue(session.handle(key("w", keyCode: 13)))
+        XCTAssertFalse(session.handle(key("v", keyCode: 9, .command)))
+        XCTAssertEqual(session.engine.composingText, "田")
+        XCTAssertEqual(session.output, "")
     }
 
     func testAKeyPassedToTheAppAfterAMissedPressCommitsTheCompositionFirst() {
