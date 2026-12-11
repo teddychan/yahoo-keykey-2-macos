@@ -2,6 +2,16 @@
 
 A plain-language list of changes in each version, newest first.
 
+## Debug builds only (not released)
+
+Nothing in this section is in any release. These features are compiled only into the local Debug input
+method, and each one gets a version entry of its own when it ships.
+
+- My own 聯想 phrases (#188). A plain text file, 我的聯想詞.txt, lists phrases that come first in the 聯想
+  list, one per line. 只用我的詞語 shows only those phrases. Set it up in 設定… ▸ 一般 ▸ 輸入, under
+  聯想字詞. The built-in 聯想 list also keeps 60 phrases per character instead of 20, so 亞裔 and 西醫 can
+  be reached.
+
 ## 2.20.2
 
 - Fixed the order of 倉頡 wildcard candidates. With 三代倉頡 selected, a `*` list such as 廿*木 was

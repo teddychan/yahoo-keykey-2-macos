@@ -2,9 +2,34 @@
 
 **Date:** 2026-12-12
 **Issue:** [#188](https://github.com/teddychan/yahoo-keykey-2-macos/issues/188) (let users add or replace 聯想 phrases)
-**Status:** Draft spec. Needs product sign-off before any code, and design review of the Settings rows.
+**Status:** Signed off 2026-12-12 by Steve (product) and Jony (design), with the changes below. Built in
+Debug builds only; Teddy tests it by hand after the team signs off the build.
 **Release:** built and tested in Debug builds only. It stays out of every release build until the owner has
 tested it by hand after the team signs off. A feature flag keeps it out (see "Keeping it out of releases").
+
+## Sign-off changes (these override the draft below)
+
+Steve (product):
+
+- The 60-per-character built-in limit applies only where `KEYKEY_USER_PHRASES` is defined. Release builds keep
+  20 until Teddy's OK.
+- Learning: an often-picked built-in phrase may rise above the user's unpicked phrases. With learning off, the
+  user's phrases stay on top in file order.
+- Reload at launch, from 重新載入, and when the 一般 pane opens after the file changed. No file watcher.
+- 只用我的詞語 with no usable phrases falls back to the built-in list, and Settings says so.
+- Uninstall keeps deleting the file. Nothing is posted on #188.
+
+Jony (design), replacing the mockup under "Settings UI":
+
+- Two rows under 聯想字詞 in 一般 ▸ 輸入, both disabled while 聯想字詞 is off.
+- 我的聯想詞: the status on its own line under the label, secondary colour, normal weight, then 開啟檔案,
+  在 Finder 中顯示 and 重新載入. The status updates in place after a reload, with no alert and no red.
+- 只用我的詞語: a toggle, off by default. There is no 使用方式 picker, so the preference is the boolean
+  `userPhrasesOnlyEnabled`, not `userPhrasesMode`.
+- The file is `我的聯想詞.txt`. The status strings and the two-line hint are exactly the ones in
+  `App/zh-Hant.lproj/Localizable.strings`; the fallback sentence is 目前改用內建詞語。 A cut-short file shows
+  its count first, then 檔案超過 200,000 行，只讀取了前 200,000 行。
+- The uninstall checklist line is 刪除使用者學習資料、偏好設定與我的聯想詞.
 
 ## Problem
 
