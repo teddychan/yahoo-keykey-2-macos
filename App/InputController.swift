@@ -18,7 +18,6 @@ final class InputController: IMKInputController {
     private let usageCount: (CandidateListKey, String) -> Int
     // The gated per-character bonus handed to 拼音, unchanged from before this release.
     private let userRank: (Character) -> Double
-    private let associatedPhrases: AssociatedPhrases
     // Traditional→Simplified character converter, applied only when Preferences.outputSimplifiedEnabled.
     private let hanConvertFilter: HanConvertFilter
     // Registry of available input methods (the first is the default). Adding a method is a
@@ -50,7 +49,6 @@ final class InputController: IMKInputController {
         // controller (IMK creates one InputController per client/app). These reads do not
         // copy: the engine tables are value-type structs and the usage store is a shared class.
         let shared = SharedResources.shared
-        self.associatedPhrases = shared.associatedPhrases
         self.hanConvertFilter = shared.hanConvertFilter
         self.candidateUsage = shared.candidateUsage
         self.userFreq = shared.userFreq
@@ -910,7 +908,10 @@ final class InputController: IMKInputController {
         // After an explicit user commit of a single character, offer associated phrases (聯想).
         // System-driven commits (focus loss, mode switch) pass offerAssociations: false and stay idle.
         if offerAssociations, Preferences.associatedPhrasesEnabled, text.count == 1, let first = text.first {
-            let phrases = associatedPhrases.associations(for: first) {
+            // Read from SharedResources on each commit, not copied at init, so a reload of the
+            // Debug build's phrase file reaches a controller that is already open. The table is
+            // copy-on-write, so this copies nothing.
+            let phrases = SharedResources.shared.associatedPhrases.associations(for: first) {
                 usageCount(.association(trigger: first), $0)
             }
             if !phrases.isEmpty {

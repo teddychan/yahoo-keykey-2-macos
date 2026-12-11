@@ -71,3 +71,22 @@
 "keykey.uninstall.item.trash" = "Mover Yahoo! KeyKey 2 a la Papelera";
 
 "keykey.backup.restoreConfirmation" = "¿Quieres sustituir los ajustes actuales por esta copia de seguridad? Los ajustes restaurados se aplican de inmediato.";
+
+"keykey.general.userPhrases" = "Mis frases asociadas";
+"keykey.general.userPhrasesOpen" = "Abrir archivo";
+"keykey.general.userPhrasesReveal" = "Mostrar en el Finder";
+"keykey.general.userPhrasesReload" = "Volver a cargar";
+"keykey.general.userPhrasesOnly" = "Usar solo mis frases";
+"keykey.general.userPhrasesHint" = "Una frase por línea, por ejemplo 雪糕.\nTras editarlo, haz clic en Volver a cargar. Las copias de seguridad no incluyen este archivo.";
+"keykey.general.userPhrasesStatus.missing" = "Aún no hay archivo. Haz clic en Abrir archivo para crearlo.";
+"keykey.general.userPhrasesStatus.read" = "Frases leídas: %@.";
+"keykey.general.userPhrasesStatus.readSkipped" = "Frases leídas: %1$@. Líneas omitidas: %2$@ (%3$@).";
+"keykey.general.userPhrasesStatus.readSkippedMore" = "Frases leídas: %1$@. Líneas omitidas: %2$@ (%3$@…).";
+"keykey.general.userPhrasesStatus.lineSeparator" = ", ";
+"keykey.general.userPhrasesStatus.notUTF8" = "El archivo no está en UTF-8, así que no se ha cargado. Vuelve a guardarlo en UTF-8 con TextEdit.";
+"keykey.general.userPhrasesStatus.tooLarge" = "El archivo supera los 2 MB, así que no se ha cargado.";
+"keykey.general.userPhrasesStatus.unreadable" = "No se puede abrir el archivo.";
+"keykey.general.userPhrasesStatus.cutShort" = "El archivo tiene más de 200.000 líneas; solo se han leído las primeras 200.000.";
+"keykey.general.userPhrasesStatus.fallback" = "De momento se usan las frases integradas.";
+"keykey.general.userPhrasesStatus.join" = "%1$@ %2$@";
+"keykey.uninstall.item.learningSettingsAndPhrases" = "Eliminar los datos de aprendizaje, las preferencias y mis frases asociadas";

@@ -136,7 +136,31 @@ SDKROOT="$SDK" swiftc \
   -framework InputMethodKit -framework Cocoa \
   -F "$SPARKLE_CACHE" -framework Sparkle \
   -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
-  "$APP_SRC"/main.swift "$APP_SRC"/InputController.swift "$APP_SRC"/KeyEventPolicy.swift "$APP_SRC"/SharedResources.swift "$APP_SRC"/InputEngine.swift "$APP_SRC"/InputMethodModule.swift "$APP_SRC"/CandidateWindow.swift "$APP_SRC"/Preferences.swift "$APP_SRC"/SettingsModel.swift "$APP_SRC"/GeneralPane.swift "$APP_SRC"/AboutConfig.swift "$APP_SRC"/WhatsNewConfig.swift "$APP_SRC"/AppMenuController.swift "$APP_SRC"/SystemInstall.swift
+  "$APP_SRC"/main.swift "$APP_SRC"/InputController.swift "$APP_SRC"/KeyEventPolicy.swift "$APP_SRC"/SharedResources.swift "$APP_SRC"/InputEngine.swift "$APP_SRC"/InputMethodModule.swift "$APP_SRC"/CandidateWindow.swift "$APP_SRC"/Preferences.swift "$APP_SRC"/SettingsModel.swift "$APP_SRC"/GeneralPane.swift "$APP_SRC"/AboutConfig.swift "$APP_SRC"/WhatsNewConfig.swift "$APP_SRC"/AppMenuController.swift "$APP_SRC"/SystemInstall.swift "$APP_SRC"/UserPhraseFile.swift
+
+echo "==> Checking the binary leaves out the Debug-only 聯想 phrase file"
+# My own 聯想 phrases (issue #188) compiles only with -D KEYKEY_USER_PHRASES, which this script
+# never passes: it stays out of every release until the owner has tested it by hand. Prove it is
+# out. The feature's load log line keeps the marker in any binary it is compiled into, and its
+# preference key and Settings string keys are literals long enough to be stored as strings.
+# tools/build-debug.sh checks the opposite, and UserPhraseFileTests keeps these names the app's.
+USER_PHRASES_MARKER="KEYKEY_USER_PHRASES_COMPILED_IN"
+USER_PHRASES_PREFERENCE_KEY="userPhrasesOnlyEnabled"
+USER_PHRASES_STRING_KEY="keykey.general.userPhrases"
+BINARY_STRINGS=$(strings -a "$APP/Contents/MacOS/$EXECUTABLE_NAME")
+# A string every build has, so an empty or unreadable listing can't pass the check below.
+if [[ "$BINARY_STRINGS" != *"keykey.general.associatedPhrases"* ]]; then
+  echo "ERROR: could not read the strings in $APP/Contents/MacOS/$EXECUTABLE_NAME" >&2
+  rm -rf "$APP"
+  exit 1
+fi
+for name in "$USER_PHRASES_MARKER" "$USER_PHRASES_PREFERENCE_KEY" "$USER_PHRASES_STRING_KEY"; do
+  if [[ "$BINARY_STRINGS" == *"$name"* ]]; then
+    echo "ERROR: the release binary contains \"$name\": the Debug-only 聯想 phrase file was compiled in" >&2
+    rm -rf "$APP"
+    exit 1
+  fi
+done
 
 echo "==> Assembling Info.plist (resolving \${EXECUTABLE_NAME})"
 cp "$APP_SRC/Info.plist" "$APP/Contents/Info.plist"

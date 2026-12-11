@@ -128,6 +128,18 @@ final class SettingsModel {
         set { Preferences.adaptiveCandidateOrderEnabled = newValue }
     }
 
+    #if KEYKEY_USER_PHRASES
+    // 只用我的詞語 (issue #188, Debug builds only). A plain toggle: SharedResources keeps both
+    // tables and reads Preferences on every commit, so nothing is rebuilt here.
+    var userPhrasesOnly: Bool {
+        get {
+            _ = preferencesRevision
+            return Preferences.userPhrasesOnlyEnabled
+        }
+        set { Preferences.userPhrasesOnlyEnabled = newValue }
+    }
+    #endif
+
     // Candidate text size. Like `cangjieVersion` below, this is a STORED, observation-tracked
     // property (seeded from Preferences at init) — NOT a computed forwarder. An @Observable
     // *computed* property bound to a Slider never registers an observation dependency in its

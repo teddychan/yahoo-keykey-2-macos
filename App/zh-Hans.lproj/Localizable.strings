@@ -71,3 +71,22 @@
 "keykey.uninstall.item.trash" = "将 Yahoo! KeyKey 2 移到废纸篓";
 
 "keykey.backup.restoreConfirmation" = "要用此备份替换当前设置吗？恢复的设置会立即应用。";
+
+"keykey.general.userPhrases" = "我的联想词";
+"keykey.general.userPhrasesOpen" = "打开文件";
+"keykey.general.userPhrasesReveal" = "在访达中显示";
+"keykey.general.userPhrasesReload" = "重新载入";
+"keykey.general.userPhrasesOnly" = "只用我的词语";
+"keykey.general.userPhrasesHint" = "每行一个词语，例如“雪糕”。\n修改后点按“重新载入”。备份不包括这个文件。";
+"keykey.general.userPhrasesStatus.missing" = "尚未创建文件。点按“打开文件”创建。";
+"keykey.general.userPhrasesStatus.read" = "已读取 %@ 个词语。";
+"keykey.general.userPhrasesStatus.readSkipped" = "已读取 %1$@ 个词语，跳过 %2$@ 行（第 %3$@ 行）。";
+"keykey.general.userPhrasesStatus.readSkippedMore" = "已读取 %1$@ 个词语，跳过 %2$@ 行（第 %3$@ 行…）。";
+"keykey.general.userPhrasesStatus.lineSeparator" = "、";
+"keykey.general.userPhrasesStatus.notUTF8" = "文件不是 UTF-8 编码，未载入。请在“文本编辑”中以 UTF-8 重新存储。";
+"keykey.general.userPhrasesStatus.tooLarge" = "文件超过 2 MB，未载入。";
+"keykey.general.userPhrasesStatus.unreadable" = "无法打开文件。";
+"keykey.general.userPhrasesStatus.cutShort" = "文件超过 200,000 行，只读取了前 200,000 行。";
+"keykey.general.userPhrasesStatus.fallback" = "目前改用内置词语。";
+"keykey.general.userPhrasesStatus.join" = "%1$@%2$@";
+"keykey.uninstall.item.learningSettingsAndPhrases" = "删除用户学习数据、偏好设置与我的联想词";

@@ -71,3 +71,22 @@
 "keykey.uninstall.item.trash" = "Placer Yahoo! KeyKey 2 dans la corbeille";
 
 "keykey.backup.restoreConfirmation" = "Remplacer vos réglages actuels par cette sauvegarde ? Les réglages restaurés s’appliquent immédiatement.";
+
+"keykey.general.userPhrases" = "Mes expressions associées";
+"keykey.general.userPhrasesOpen" = "Ouvrir le fichier";
+"keykey.general.userPhrasesReveal" = "Afficher dans le Finder";
+"keykey.general.userPhrasesReload" = "Recharger";
+"keykey.general.userPhrasesOnly" = "Utiliser uniquement mes expressions";
+"keykey.general.userPhrasesHint" = "Une expression par ligne, par exemple 雪糕.\nAprès modification, cliquez sur Recharger. Les sauvegardes n’incluent pas ce fichier.";
+"keykey.general.userPhrasesStatus.missing" = "Aucun fichier pour l’instant. Cliquez sur Ouvrir le fichier pour le créer.";
+"keykey.general.userPhrasesStatus.read" = "Expressions lues : %@.";
+"keykey.general.userPhrasesStatus.readSkipped" = "Expressions lues : %1$@. Lignes ignorées : %2$@ (%3$@).";
+"keykey.general.userPhrasesStatus.readSkippedMore" = "Expressions lues : %1$@. Lignes ignorées : %2$@ (%3$@…).";
+"keykey.general.userPhrasesStatus.lineSeparator" = ", ";
+"keykey.general.userPhrasesStatus.notUTF8" = "Le fichier n’est pas en UTF-8 et n’a donc pas été chargé. Enregistrez-le à nouveau en UTF-8 dans TextEdit.";
+"keykey.general.userPhrasesStatus.tooLarge" = "Le fichier dépasse 2 Mo et n’a donc pas été chargé.";
+"keykey.general.userPhrasesStatus.unreadable" = "Impossible d’ouvrir le fichier.";
+"keykey.general.userPhrasesStatus.cutShort" = "Le fichier compte plus de 200 000 lignes ; seules les 200 000 premières ont été lues.";
+"keykey.general.userPhrasesStatus.fallback" = "Les expressions intégrées sont utilisées pour l’instant.";
+"keykey.general.userPhrasesStatus.join" = "%1$@ %2$@";
+"keykey.uninstall.item.learningSettingsAndPhrases" = "Supprimer les données d’apprentissage, les préférences et mes expressions associées";
