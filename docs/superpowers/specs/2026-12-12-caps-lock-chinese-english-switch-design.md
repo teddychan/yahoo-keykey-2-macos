@@ -3,7 +3,9 @@
 **Date:** 2026-12-12
 **Issues:** [#203](https://github.com/teddychan/yahoo-keykey-2-macos/issues/203) (switch input methods with
 Caps Lock), [#205](https://github.com/teddychan/yahoo-keykey-2-macos/issues/205) (the 中/英 key does nothing)
-**Status:** Draft spec. Needs product sign-off before any code, and design review of the Settings row.
+**Status:** Approved 2026-12-12: Steve (product) took the recommended answer on all five product
+questions, and Jony (design) approved the Settings row. See **Decisions** at the end. Built in the
+same PR.
 **Target version:** the next minor version after 2.20.2 (a new feature bumps Y).
 
 ## Problem
@@ -19,7 +21,7 @@ printed 中/英, and in KeyKey 2 it does nothing beyond setting case.
 
 ## Goal
 
-One opt-in setting: **設定… ▸ 一般 ▸ 輸入 ▸ 以 Caps Lock 鍵切換中／英文**. With it on, the Caps Lock state is
+One opt-in setting: **設定… ▸ 一般 ▸ 輸入 ▸ 以 Caps Lock（中／英）鍵切換中英文**. With it on, the Caps Lock state is
 the mode: light on means English, light off means Chinese. The input source never changes, so the menu bar,
 the active 倉頡/速成/注音/拼音 method and every other setting stay as they are. With it off (the default),
 nothing changes for anyone.
@@ -191,27 +193,27 @@ while typing.
 │  全形標點                                                      (●  ) │
 │  Shift + 空白鍵輸入全形空白                                    (  ○) │
 │    套用於倉頡、速成、注音與拼音：按 Shift + 空白鍵會輸入一個全形空白…    │
-│  以 Caps Lock 鍵切換中／英文                                   (  ○) │  ← new, off
-│    Caps Lock 亮燈時輸入英文：字母為小寫，按住 Shift 打大寫，            │
-│    數字與標點為半形。熄燈時回到中文。正在組字時按下 Caps Lock，         │
-│    會先送出畫面上的第一個字。台灣鍵盤上的「中／英」鍵就是 Caps Lock。   │
+│  以 Caps Lock（中／英）鍵切換中英文                            (  ○) │  ← new, off
+│    Caps Lock 亮燈時輸入英文，熄燈時回到中文。開啟後，輸入大寫字母      │
+│    要按住 Shift。切換到 KeyKey 時若 Caps Lock 已亮燈，會從英文開始。   │
 │  聯想字詞                                                      (●  ) │
 │  聯想只顯示接續字                                              (  ○) │
 │  …                                                                    │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-Draft strings (all 8 locales get them; the rest are translated from the English):
+Final strings (approved 2026-12-12; the zh-Hant text is used exactly, full-width brackets and slash
+included, and the other 7 locales translate it in the same plain style):
 
 - `keykey.general.capsLockSwitch`
-  - zh-Hant: 以 Caps Lock 鍵切換中／英文
-  - en: Caps Lock switches between Chinese and English
+  - zh-Hant: 以 Caps Lock（中／英）鍵切換中英文
+  - en: Caps Lock (the 中/英 key) switches between Chinese and English
 - `keykey.general.capsLockSwitchHint`
-  - zh-Hant: Caps Lock 亮燈時輸入英文：字母為小寫，按住 Shift 打大寫，數字與標點為半形。熄燈時回到中文。正在組字時按下
-    Caps Lock，會先送出畫面上的第一個字。台灣鍵盤上的「中／英」鍵就是 Caps Lock。
-  - en: With the Caps Lock light on, you type English: lowercase letters, Shift for capitals, half-width digits
-    and punctuation. Turn the light off to go back to Chinese. If you're composing when you press Caps Lock,
-    the first candidate on screen is typed first. On Taiwanese keyboards, the 中/英 key is Caps Lock.
+  - zh-Hant: Caps Lock 亮燈時輸入英文，熄燈時回到中文。開啟後，輸入大寫字母要按住 Shift。切換到 KeyKey 時若
+    Caps Lock 已亮燈，會從英文開始。
+  - en: With the Caps Lock light on, you type English; turn it off to go back to Chinese. With this on, hold
+    Shift to type a capital letter. If Caps Lock is already on when you switch to KeyKey, you start in
+    English.
 
 No new visual elements, so nothing for Liquid Glass beyond what DragonKit already draws. The menu-bar icon
 doesn't change for English mode: an input mode's icon comes from Info.plist, and English isn't a mode. The
@@ -224,34 +226,41 @@ and later show that indicator; check that it still appears on macOS 27.)*
   the toggle applies on the next key with no restart. Forwarded by `SettingsModel.capsLockSwitch` (a plain
   toggle, so a computed forwarder is fine), and added to the restore-tested keys like
   `shiftSpaceFullWidthSpaceEnabled`.
-- **`KeyEventPolicy`**: the pure decisions, unit-tested:
-  - `recognizedEventMask`: `keyDown | flagsChanged`. `InputController.recognizedEvents` returns it. It is
+- **`CapsLockSwitch`** (in `App/KeyEventPolicy.swift`, which the SwiftPM test target compiles): one pure
+  routing decision that `InputController` only executes, as `AmbiguousSpaceHold` is for Space (PR 202).
+  - `recognizedEvents`: `[.keyDown, .flagsChanged]`. `InputController.recognizedEvents` returns it. It is
     always both, not only with the setting on, because IMK may ask once per session and the setting can change
     in between.
-  - `capsLockTurnedOn(enabled:keyCode:modifierFlags:) -> Bool`: true only for a flagsChanged with key code 57,
-    the setting on, and `.capsLock` now set.
-  - `englishModeKey(enabled:modifierFlags:charactersIgnoringModifiers:) -> EnglishKey` with
-    `.notEnglishMode`, `.insert(String)` (the letter, lowercase or uppercase with Shift) or `.passThrough`.
+  - `route(_ event: NSEvent, enabled: Bool) -> Action`, reading only `type`, `keyCode` and `modifierFlags`
+    for a flagsChanged:
+    - flagsChanged with key code 57, the setting on and `.capsLock` now set → `.finishThenPass`;
+      every other flagsChanged (Caps Lock off, Shift, ⌃, ⌥, ⌘, or the setting off) → `.pass`.
+    - keyDown with the setting off or `.capsLock` clear → `.route` (handle() goes on exactly as before).
+    - keyDown in English mode: a–z with no ⌃⌥⌘ → `.finishThenInsert(letter)`, lowercase, uppercase with
+      Shift; anything else → `.finishThenPass`.
+    - any other event type → `.pass`.
 - **`InputController.handle(_:client:)`**:
-  1. **First line**, before anything that reads `characters`, `charactersIgnoringModifiers` or `isARepeat`:
-     if `event.type == .flagsChanged`, then if `capsLockTurnedOn`, finish what is on screen by the table above
-     (`selectFirstCandidateOnScreen()` + `commitCurrent(to:)`, or `clearAssociations()`), hide the window, and
-     in every case `return false`. Apple documents that `charactersIgnoringModifiers` raises an exception on a
+  1. **First branch**, before anything that reads `characters`, `charactersIgnoringModifiers` or `isARepeat`:
+     if `event.type == .flagsChanged`, execute `route`'s answer (on `.finishThenPass`, finish what is on screen
+     by the table above, using `SessionEndPolicy.action` to choose `selectFirstCandidateOnScreen()` +
+     `commitCurrent(to:)` or `clearAssociations()`, and hide the window), and in every case `return false`. Apple documents that `charactersIgnoringModifiers` raises an exception on a
      non-key event and that `characters` is valid only for key events
      ([NSEvent.charactersIgnoringModifiers](https://developer.apple.com/documentation/appkit/nsevent/charactersignoringmodifiers)),
      and WebKit and Firefox both crashed on exactly this with flagsChanged events. In an input method that
      crash takes typing down in every app. That is the main new risk.
   2. Then the existing `guard event.type == .keyDown`, the Space auto-repeat guard and the ⌘/⌃ guard, unchanged.
-  3. **English mode**, straight after the ⌘/⌃ guard and before 臨時英數: if the setting is on and the event has
-     `.capsLock`, first finish anything still composing or suggested (the same code as step 1; normally a
-     no-op, see below), then `.insert` → `insertText`, `return true`; `.passThrough` → `return false`.
+  3. **English mode**, straight after the ⌘/⌃ guard and before 臨時英數: execute `route`'s answer for the
+     key-down. `.route` goes on as before. Otherwise first finish anything still composing or suggested (the
+     same code as step 1; normally a no-op, see below), then `.finishThenInsert` → `insertText`,
+     `return true`; `.finishThenPass` → `return false`.
 - **Why step 3 finishes a composition too.** If a Caps Lock press is ever missed (pressed while another app
   had focus, then focus came back with a composition somehow still held, or IMK not delivering a flagsChanged),
   the first English key would otherwise reach the app over the marked text. Step 3 makes that impossible,
   whatever happened to the flagsChanged.
 - **Files touched:** `InputController.swift`, `KeyEventPolicy.swift`, `Preferences.swift`,
-  `SettingsModel.swift`, `GeneralPane.swift`, 8 × `Localizable.strings`, `CHANGELOG.md`, `whats-new.json`,
-  tests. No engine changes. No Info.plist change.
+  `SettingsModel.swift`, `GeneralPane.swift`, 8 × `Localizable.strings`, `CHANGELOG.md` (an Unreleased line),
+  tests. The in-app What's New is written at release, as for every other feature. No engine changes. No
+  Info.plist change.
 
 ## macOS facts this relies on
 
@@ -315,22 +324,27 @@ What the check needs:
 
 Unit tests in `Packages/KeyKeyApp/Tests/KeyKeyAppTests/`:
 
-- `KeyEventPolicyTests`
-  - `recognizedEventMask` contains keyDown and flagsChanged.
-  - `capsLockTurnedOn`: true for key 57 + `.capsLock` + setting on. False when the setting is off, when
-    `.capsLock` is cleared (turned off), and for Shift (56, 60), Control, Option and Command flagsChanged.
-  - `englishModeKey`:
-    - `.notEnglishMode` when the setting is off or `.capsLock` is clear.
-    - `a` → `.insert("a")`; Shift + `a` → `.insert("A")`; `A` from `charactersIgnoringModifiers` without Shift →
-      `.insert("a")`.
-    - `1`, `,`, `;`, Space, Return, Tab, Delete, Esc and arrows → `.passThrough`.
-    - ⌥ + a letter → `.passThrough`; a non-ASCII character → `.passThrough`.
+- `CapsLockSwitchRoutingTests`, with real NSEvents (flagsChanged built from a `CGEvent` and wrapped by
+  `NSEvent(cgEvent:)`, key-downs from `NSEvent.keyEvent`):
+  - `recognizedEvents` is keyDown and flagsChanged.
+  - Caps Lock on (key 57 + `.capsLock`, setting on) → `.finishThenPass`. Caps Lock off, and Shift (56, 60),
+    Control, Option and Command with the light off or on → `.pass`.
+  - Setting off: every flagsChanged → `.pass`, and every kind of key-down, light off or on → `.route`.
+  - Setting on, light off: every kind of key-down → `.route`.
+  - English mode: `a` → `"a"` whether or not macOS already capitalised `charactersIgnoringModifiers`;
+    Shift + `a` → `"A"`; `1`, Shift + `1`, `,`, `;`, `*`, Space, Shift + Space, Return, Tab, Delete, Esc, an
+    arrow, ⌥ + a letter and a non-ASCII character → `.finishThenPass`.
+  - In handle()'s order with a real `CangjieEngine` and `AmbiguousSpaceHold`: Caps Lock while Space holds a
+    重碼 list commits the first candidate on screen, the held Space's auto-repeats stay swallowed, English
+    letters follow, and Caps Lock off goes back to radicals. A letter or a comma after a missed press commits
+    the composition first.
 - `PreferencesTests`: `capsLockSwitchEnabled` is registered false and round-trips. Add the key to the
   registered-keys lists the file already checks.
 - `SettingsModelRestoreTests`: add `(\.capsLockSwitch, "capsLockSwitchEnabled", true)`.
-- `ConfigContentTests`: both new string keys exist in all 8 locales.
-- `SessionEndPolicyTests`: if the press reuses `SessionEndPolicy` for its decision, cover composition → commit,
-  聯想 only → dismiss, idle → idle for the Caps Lock reason too.
+- `ConfigContentTests`: both new string keys exist in all 8 locales, and the zh-Hant text is the approved
+  wording.
+- `SessionEndPolicyTests` already covers composition → commit, 聯想 only → dismiss and idle → idle, which the
+  press reuses unchanged.
 - Existing 臨時英數 and Shift + Space tests stay green with the setting off and on.
 
 `InputController` itself is not unit-testable (it needs a live IMKServer). The key-routing model check covers
@@ -383,6 +397,22 @@ with Chinese, and a too-quick tap on an Apple keyboard does nothing in either mo
 - Any other toggle key (Right Shift, ⇧Space) or a shortcut recorder.
 - Declaring `TICapsLockLanguageSwitchCapable` so macOS's own switch works with KeyKey (open question 4).
 - Remapping support for keyboards whose 中/英 key isn't Caps Lock.
+
+## Decisions (2026-12-12)
+
+Steve (product) approved the recommended answer to all five product questions below:
+
+1. **Off by default.**
+2. **Lowercase letters in English mode, with Shift for capitals** (what ABC does).
+3. **臨時英數 keeps its rule that case follows Caps Lock.**
+4. **`TICapsLockLanguageSwitchCapable` is not declared in this release.**
+5. **#203 and #205 get their replies at release, not before.** Nothing is posted on them until then.
+
+Jony (design) approved the Settings row: in 一般 ▸ 輸入, right after Shift + 空白鍵輸入全形空白, one DragonKit
+Toggle with its hint, off by default, with no input-menu item and no 英 indicator. The final strings are
+under **Settings UI** above. The preference key is `capsLockSwitchEnabled` (Bool, default false).
+
+The questions as they were asked:
 
 ## Open questions for product sign-off
 
