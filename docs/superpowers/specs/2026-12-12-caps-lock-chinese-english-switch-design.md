@@ -310,10 +310,13 @@ What the check needs:
   times as they are.
 - **New rules:**
   - *EnglishModeHoldsNothing:* with the setting on and Caps Lock on, after every event nothing is composing,
-    nothing is marked, no 聯想 is live and the window is hidden.
+    nothing is marked, no 聯想 is live and the window is hidden. One exception: after a *press missed*, an
+    auto-repeat of a Space that held a 重碼 list is swallowed (returns true, inserts nothing) and the
+    composition stays until the next English key finishes it.
   - *EnglishLettersTypeThemselves:* in English mode, a letter with no ⌘/⌃/⌥ inserts exactly that letter
-    (lowercase, or uppercase with Shift) and returns true, and every other non-shortcut key returns false and
-    inserts nothing.
+    (lowercase, or uppercase with Shift) and returns true, and every other key returns false and inserts
+    nothing beyond the commit that finishes a composition. The held-Space auto-repeat above is the one
+    exception: it returns true.
   - *ModifierChangesReachTheApp:* every flagsChanged returns false, and with the setting off leaves the state
     unchanged.
   - Turning Caps Lock on counts as a session end for the existing *SessionEndLeavesNothingBehind* and

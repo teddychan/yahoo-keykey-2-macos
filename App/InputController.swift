@@ -865,8 +865,9 @@ final class InputController: IMKInputController {
     }
 
     // Leave nothing on screen before English: commit the first candidate of the page on screen
-    // (拼音 and 智慧選字: the whole phrase, as Return does), or dismiss 聯想 without inserting
-    // anything — the rule 臨時英數 and 全形空白 follow. No 聯想 is offered for that commit.
+    // (拼音 and 智慧選字: the whole phrase with each word's current choice, ignoring a 智慧注音
+    // arrow highlight), or dismiss 聯想 without inserting anything — the rule 臨時英數 and
+    // 全形空白 follow. No 聯想 is offered for that commit.
     private func finishOnScreen(_ client: IMKTextInput) {
         switch SessionEndPolicy.action(hasComposition: !engine.composingText.isEmpty,
                                        hasAssociations: !associations.isEmpty) {
