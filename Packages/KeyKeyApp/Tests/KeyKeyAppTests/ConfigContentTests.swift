@@ -247,7 +247,7 @@ final class ConfigContentTests: XCTestCase {
         XCTAssertEqual(locales.count, 8)
         for locale in locales {
             for key in ["keykey.general.capsLockSwitch", "keykey.general.capsLockSwitchHint"] {
-                XCTAssertNotNil(table(locale)[key], "\(locale) lacks \(key)")
+                XCTAssertFalse(table(locale)[key]?.isEmpty ?? true, "\(locale) lacks \(key)")
             }
         }
         let chinese = table("zh-Hant")
