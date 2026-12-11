@@ -2,6 +2,13 @@
 
 A plain-language list of changes in each version, newest first.
 
+## Unreleased
+
+- Added an optional setting, 以 Caps Lock（中／英）鍵切換中英文, under 設定… ▸ 一般 ▸ 輸入. With it
+  on, Caps Lock switches between English and Chinese: light on types English, light off goes back
+  to Chinese. English letters come out in lowercase, and Shift types a capital. Pressing Caps Lock
+  while composing types the first candidate on screen. It stays off until you enable it.
+
 ## 2.20.2
 
 - Fixed the order of 倉頡 wildcard candidates. With 三代倉頡 selected, a `*` list such as 廿*木 was

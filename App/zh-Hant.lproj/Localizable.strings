@@ -10,6 +10,8 @@
 "keykey.general.fullWidthPunctuation" = "全形標點";
 "keykey.general.shiftSpaceFullWidthSpace" = "Shift + 空白鍵輸入全形空白";
 "keykey.general.shiftSpaceFullWidthSpaceHint" = "套用於倉頡、速成、注音與拼音：按 Shift + 空白鍵會輸入一個全形空白（　），寬度與一個中文字相同，而不是當作一般的空白鍵。正在組字時，會先確認目前的字。";
+"keykey.general.capsLockSwitch" = "以 Caps Lock（中／英）鍵切換中英文";
+"keykey.general.capsLockSwitchHint" = "Caps Lock 亮燈時輸入英文，熄燈時回到中文。開啟後，輸入大寫字母要按住 Shift。切換到 KeyKey 時若 Caps Lock 已亮燈，會從英文開始。";
 "keykey.general.associatedPhrases" = "聯想字詞";
 "keykey.general.associationContinuationOnly" = "聯想只顯示接續字";
 "keykey.general.associationContinuationOnlyHint" = "顯示「係／心／於」而非「關係」，如原版 Yahoo! KeyKey。所提交的字不變。";

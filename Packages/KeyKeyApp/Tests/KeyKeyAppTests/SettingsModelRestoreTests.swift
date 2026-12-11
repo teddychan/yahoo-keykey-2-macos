@@ -84,6 +84,7 @@ final class SettingsModelRestoreTests: XCTestCase {
             (\.outputSimplified, "outputSimplifiedEnabled", true),
             (\.fullWidthPunctuation, "fullWidthPunctuationEnabled", false),
             (\.shiftSpaceFullWidthSpace, "shiftSpaceFullWidthSpaceEnabled", true),
+            (\.capsLockSwitch, "capsLockSwitchEnabled", true),
             (\.associatedPhrases, "associatedPhrasesEnabled", false),
             (\.associationContinuationOnly, "associationContinuationOnly", true),
             (\.codeHint, "codeHintEnabled", true),

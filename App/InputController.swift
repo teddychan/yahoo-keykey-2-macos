@@ -185,8 +185,9 @@ final class InputController: IMKInputController {
         engine = currentModule.makeEngine()
     }
 
+    // Key-downs, and modifier changes so a Caps Lock press reaches handle() (CapsLockSwitch).
     override func recognizedEvents(_ sender: Any!) -> Int {
-        Int(NSEvent.EventTypeMask.keyDown.rawValue)
+        Int(CapsLockSwitch.recognizedEvents.rawValue)
     }
 
     // IMK input-menu (the menu shown in the input-method menu-bar item), organized to the
@@ -416,7 +417,18 @@ final class InputController: IMKInputController {
     }
 
     override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
-        guard let event, event.type == .keyDown, let client = sender as? IMKTextInput else { return false }
+        guard let event, let client = sender as? IMKTextInput else { return false }
+
+        // A modifier change, first: nothing before this branch may read `characters` or
+        // `isARepeat`, which raise on a flagsChanged event and would take typing down in every app.
+        // With 以 Caps Lock（中／英）鍵切換中英文 on, turning Caps Lock on finishes what is on
+        // screen; every modifier change still reaches the app.
+        if event.type == .flagsChanged {
+            _ = execute(CapsLockSwitch.route(event, enabled: Preferences.capsLockSwitchEnabled),
+                        client: client)
+            return false
+        }
+        guard event.type == .keyDown else { return false }
 
         // Auto-repeats of a Space press that held an ambiguous 倉頡 code (issue #189) reach nothing,
         // whatever happened since that press: a radical, a pick or Escape with Space still down
@@ -429,6 +441,15 @@ final class InputController: IMKInputController {
         // base letter "c" as the radical 金 and swallow the copy (issue #56); it also stops ⌘/⌃
         // with Space/Return/arrows from being eaten by the paging/commit branches below.
         if KeyEventPolicy.isSystemShortcut(event.modifierFlags) { return false }
+
+        // English mode (the Caps Lock switch on, the light on): KeyKey types letters itself and
+        // hands every other key to the app half-width, before 臨時英數, 全形空白, 聯想 and the
+        // engines. Each key first finishes anything still on screen, in case a Caps Lock press
+        // never reached us. With the option off or the light off, the key routes as before.
+        if let consumed = execute(CapsLockSwitch.route(event, enabled: Preferences.capsLockSwitchEnabled),
+                                  client: client) {
+            return consumed
+        }
 
         // 臨時英數 (quick English), classic Yahoo! KeyKey style: Shift + a letter (and no other
         // modifier) emits that English letter directly. Case follows CAPS LOCK, not Shift — Shift
@@ -823,6 +844,41 @@ final class InputController: IMKInputController {
         return consumed
     }
 
+    // Carry out CapsLockSwitch's answer. Nil means the key is not the switch's: route it as before.
+    // Otherwise it is what handle() returns: true when KeyKey typed the key itself.
+    private func execute(_ action: CapsLockSwitch.Action, client: IMKTextInput) -> Bool? {
+        switch action {
+        case .route:
+            return nil
+        case .pass:
+            return false
+        case .finishThenPass:
+            finishOnScreen(client)
+            return false
+        case .finishThenInsert(let text):
+            finishOnScreen(client)
+            client.insertText(text, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+            return true
+        }
+    }
+
+    // Leave nothing on screen before English: commit the first candidate of the page on screen
+    // (拼音 and 智慧選字: the whole phrase, as Return does), or dismiss 聯想 without inserting
+    // anything — the rule 臨時英數 and 全形空白 follow. No 聯想 is offered for that commit.
+    private func finishOnScreen(_ client: IMKTextInput) {
+        switch SessionEndPolicy.action(hasComposition: !engine.composingText.isEmpty,
+                                       hasAssociations: !associations.isEmpty) {
+        case .idle:
+            break
+        case .dismiss:
+            clearAssociations()
+        case .commit:
+            selectFirstCandidateOnScreen()
+            _ = commitCurrent(to: client)
+        }
+        candidateWindow.hide()
+    }
+
     // Choose candidate `index` for the cursor's word, then move on to the next one — or commit the
     // whole buffer when that was the last. Shared by the digit keys and 智慧注音's highlight.
     private func pickCandidate(_ index: Int, phrase: PhraseComposingEngine, client: IMKTextInput) -> Bool {
@@ -955,8 +1011,9 @@ final class InputController: IMKInputController {
 
     // Pick the first candidate of the page on screen, so the commit that follows takes a character
     // the user can see — page 2's first, not page 1's — the same one Return commits. Used by the
-    // Shift shortcuts (臨時英數, 全形空白), which commit before inserting. 拼音 is left alone: its
-    // commit is the whole phrase, and selecting would override the cursor node's own choice.
+    // Shift shortcuts (臨時英數, 全形空白) and the Caps Lock switch, which commit before inserting.
+    // 拼音 is left alone: its commit is the whole phrase, and selecting would override the cursor
+    // node's own choice.
     private func selectFirstCandidateOnScreen() {
         guard !(engine is PhraseComposingEngine), !engine.candidates.isEmpty else { return }
         engine.selectCandidate(candidatePage * InputController.pageSize)

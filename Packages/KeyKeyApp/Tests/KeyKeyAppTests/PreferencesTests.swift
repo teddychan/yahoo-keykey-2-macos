@@ -15,7 +15,7 @@ final class PreferencesTests: XCTestCase {
                     "codeHintEnabled", "associationSelectionTrigger", "strokeConfirmationEnabled",
                     "adaptiveCandidateOrderEnabled", "zhuyinLayout", "zhuyinSmartEnabled",
                     "shiftSpaceFullWidthSpaceEnabled", "completionsEnabled",
-                    "ambiguousCodeSpaceHoldEnabled"] {
+                    "ambiguousCodeSpaceHoldEnabled", "capsLockSwitchEnabled"] {
             defaults.removeObject(forKey: key)
         }
         super.tearDown()
@@ -103,6 +103,11 @@ final class PreferencesTests: XCTestCase {
         XCTAssertTrue(Preferences.shiftSpaceFullWidthSpaceEnabled)
         Preferences.shiftSpaceFullWidthSpaceEnabled = false
         XCTAssertFalse(Preferences.shiftSpaceFullWidthSpaceEnabled)
+
+        Preferences.capsLockSwitchEnabled = true
+        XCTAssertTrue(Preferences.capsLockSwitchEnabled)
+        Preferences.capsLockSwitchEnabled = false
+        XCTAssertFalse(Preferences.capsLockSwitchEnabled)
     }
 
     // Issue #61: absent (never set) must read false, so an existing install keeps today's
@@ -131,6 +136,13 @@ final class PreferencesTests: XCTestCase {
     func testShiftSpaceFullWidthSpaceDefaultsOffWhenAbsent() {
         defaults.removeObject(forKey: "shiftSpaceFullWidthSpaceEnabled")
         XCTAssertFalse(Preferences.shiftSpaceFullWidthSpaceEnabled)
+    }
+
+    // Issues #203, #205: absent (never set) must read false, so Caps Lock keeps only setting
+    // 臨時英數's case on an existing install until the user opts in.
+    func testCapsLockSwitchDefaultsOffWhenAbsent() {
+        defaults.removeObject(forKey: "capsLockSwitchEnabled")
+        XCTAssertFalse(Preferences.capsLockSwitchEnabled)
     }
 
     // Issue #85: this is the one new toggle that defaults ON, so the registered default is what
@@ -208,7 +220,7 @@ final class PreferencesTests: XCTestCase {
                     "codeHintEnabled", "associationSelectionTrigger", "strokeConfirmationEnabled",
                     "adaptiveCandidateOrderEnabled", "zhuyinLayout", "zhuyinSmartEnabled",
                     "shiftSpaceFullWidthSpaceEnabled", "completionsEnabled",
-                    "ambiguousCodeSpaceHoldEnabled"] {
+                    "ambiguousCodeSpaceHoldEnabled", "capsLockSwitchEnabled"] {
             defaults.removeObject(forKey: key)
         }
         Preferences.registerDefaults()
@@ -225,6 +237,7 @@ final class PreferencesTests: XCTestCase {
         // on a value some earlier test left behind.
         XCTAssertTrue(Preferences.adaptiveCandidateOrderEnabled)
         XCTAssertFalse(Preferences.shiftSpaceFullWidthSpaceEnabled)
+        XCTAssertFalse(Preferences.capsLockSwitchEnabled)
         XCTAssertFalse(Preferences.completionsEnabled)
         XCTAssertEqual(Preferences.cangjieVersion, .v5)
         XCTAssertEqual(Preferences.associationSelectionTrigger, .number)
