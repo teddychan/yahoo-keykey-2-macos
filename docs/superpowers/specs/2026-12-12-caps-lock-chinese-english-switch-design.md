@@ -3,8 +3,10 @@
 **Date:** 2026-12-12
 **Issues:** [#203](https://github.com/teddychan/yahoo-keykey-2-macos/issues/203) (switch input methods with
 Caps Lock), [#205](https://github.com/teddychan/yahoo-keykey-2-macos/issues/205) (the 中/英 key does nothing)
-**Status:** Approved 2026-12-12: Steve (product) took the recommended answer on all five product
-questions, and Jony (design) approved the Settings row. See **Decisions** at the end. Built in the
+**Status:** Approved 2026-12-12: product took the recommended answer on all five product
+questions, and design approved the Settings row. **Revised the same day to match the original Yahoo! KeyKey
+for Mac: on by default, plus a 臨時英數 setting (see "Revision: the original Yahoo! KeyKey for Mac" at the
+end, and [docs/shift-and-caps-lock.md](../../shift-and-caps-lock.md) for every combination).** Built in the
 same PR.
 **Target version:** the next minor version after 2.20.2 (a new feature bumps Y).
 
@@ -250,7 +252,7 @@ and later show that indicator; check that it still appears on macOS 27.)*
      crash takes typing down in every app. That is the main new risk.
   2. Then the existing `guard event.type == .keyDown` and the Space auto-repeat guard, unchanged.
   3. **English mode**, straight after the Space auto-repeat guard and before the ⌘/⌃ guard (so a ⌘/⌃
-     shortcut after a missed press also finishes the composition before it reaches the app; Codex review,
+     shortcut after a missed press also finishes the composition before it reaches the app; code review,
      round 1) and before 臨時英數: execute `route`'s answer for the
      key-down. `.route` goes on as before. Otherwise first finish anything still composing or suggested (the
      same code as step 1; normally a no-op, see below), then `.finishThenInsert` → `insertText`,
@@ -408,7 +410,8 @@ with Chinese, and a too-quick tap on an Apple keyboard does nothing in either mo
 
 ## Decisions (2026-12-12)
 
-Steve (product) approved the recommended answer to all five product questions below:
+Product approved the recommended answer to all five product questions below (answer 1 is superseded by
+the revision at the end):
 
 1. **Off by default.**
 2. **Lowercase letters in English mode, with Shift for capitals** (what ABC does).
@@ -416,7 +419,7 @@ Steve (product) approved the recommended answer to all five product questions be
 4. **`TICapsLockLanguageSwitchCapable` is not declared in this release.**
 5. **#203 and #205 get their replies at release, not before.** Nothing is posted on them until then.
 
-Jony (design) approved the Settings row: in 一般 ▸ 輸入, right after Shift + 空白鍵輸入全形空白, one DragonKit
+Design approved the Settings row: in 一般 ▸ 輸入, right after Shift + 空白鍵輸入全形空白, one DragonKit
 Toggle with its hint, off by default, with no input-menu item and no 英 indicator. The final strings are
 under **Settings UI** above. The preference key is `capsLockSwitchEnabled` (Bool, default false).
 
@@ -443,3 +446,36 @@ The questions as they were asked:
    key cap first?
 3. **No input-menu toggle and no 英 indicator:** the Caps Lock light and macOS's own Caps Lock indicator
    carry the state. Agree?
+
+## Revision: the original Yahoo! KeyKey for Mac (2026-12-12)
+
+After the first version merged (off by default), the maintainer asked for the behaviour of the original
+Yahoo! KeyKey for Mac. Its source (Yahoo! KeyKey 1.1.2528, BSD-licensed; the 倉頡/速成 module
+`OVIMGeneric.cpp`, the 注音 modules and the Mac loader `OpenVanillaController.mm`) shows:
+
+- The Mac loader ignored modifier presses; every rule ran on the next key.
+- Shift + a letter typed that letter with its case reversed from what macOS sent: **a** with Caps Lock off,
+  **A** with it on. KeyKey 2's 臨時英數 already does this.
+- Caps Lock on typed English for every key, **a** for `a` and **A** for Shift + `a`, digits and punctuation
+  half-width. **There was no setting: it was always on.** The setting in this spec, once on, already
+  matches it.
+- Caps Lock on while a code was half typed **threw the code away** at the next key.
+- A Shift tap toggling 中/英 (使用單擊 Shift 按鍵切換中英模式) and a Caps Lock checkbox existed only in the
+  Windows version.
+
+Changes:
+
+1. **以 Caps Lock（中／英）鍵切換中英文 is on by default** (`capsLockSwitchEnabled` registered true). It stays a
+   setting, so Caps Lock can still be a plain capitals key.
+2. **New setting: Shift + 字母輸入英文字母（臨時英數）**, `quickEnglishEnabled`, on by default, in 一般 ▸ 輸入
+   right before Shift + 空白鍵輸入全形空白. On: as before. Off: Shift + a letter goes to the app, which types
+   the capital as ABC does (the original 注音 module had a similar option, "Shift always types a capital").
+   Anything being composed is finished first either way.
+3. **Kept on purpose:** Caps Lock while composing commits the first candidate on screen instead of throwing
+   the code away, because typed text must never be dropped.
+4. **Not added:** the Windows-only Shift tap toggle.
+
+Design: `QuickEnglish` (in `App/KeyEventPolicy.swift`) decides 臨時英數 the way `CapsLockSwitch` decides
+English mode; both answer with `EnglishKeyAction`, which InputController carries out with one executor.
+`QuickEnglishRoutingTests` drive it with real NSEvents, on and off. Every combination is listed in
+[docs/shift-and-caps-lock.md](../../shift-and-caps-lock.md).
