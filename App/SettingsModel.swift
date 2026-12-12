@@ -57,6 +57,16 @@ final class SettingsModel {
         set { Preferences.capsLockSwitchEnabled = newValue }
     }
 
+    // 臨時英數 (Shift + a letter types that English letter). A plain toggle, read live like the
+    // ones above.
+    var quickEnglish: Bool {
+        get {
+            _ = preferencesRevision
+            return Preferences.quickEnglishEnabled
+        }
+        set { Preferences.quickEnglishEnabled = newValue }
+    }
+
     var associatedPhrases: Bool {
         get {
             _ = preferencesRevision

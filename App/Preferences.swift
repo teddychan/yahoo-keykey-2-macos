@@ -44,6 +44,7 @@ enum Preferences {
         static let zhuyinSmartEnabled = "zhuyinSmartEnabled"
         static let shiftSpaceFullWidthSpaceEnabled = "shiftSpaceFullWidthSpaceEnabled"
         static let capsLockSwitchEnabled = "capsLockSwitchEnabled"
+        static let quickEnglishEnabled = "quickEnglishEnabled"
         #if KEYKEY_USER_PHRASES
         // Longer than 15 bytes on purpose: tools/build-app.sh looks for it in the release binary,
         // and a shorter literal is packed into the instructions where `strings` can't see it.
@@ -73,7 +74,9 @@ enum Preferences {
             Key.zhuyinLayout: ZhuyinLayout.dachen.rawValue,
             Key.zhuyinSmartEnabled: false,
             Key.shiftSpaceFullWidthSpaceEnabled: false,
-            Key.capsLockSwitchEnabled: false,
+            // Both on, as in the original Yahoo! KeyKey for Mac (see CapsLockSwitch, QuickEnglish).
+            Key.capsLockSwitchEnabled: true,
+            Key.quickEnglishEnabled: true,
         ])
         #if KEYKEY_USER_PHRASES
         UserDefaults.standard.register(defaults: [Key.userPhrasesOnlyEnabled: false])
@@ -195,11 +198,20 @@ enum Preferences {
     }
 
     // When true, Caps Lock switches between 中文 and English (issues #203, #205): with the light
-    // on KeyKey types English, with it off the active input method (see CapsLockSwitch). Off by
-    // default, because it takes Caps Lock away as a way to type capitals while KeyKey is active.
+    // on KeyKey types English, with it off the active input method (see CapsLockSwitch). On by
+    // default, as in the original Yahoo! KeyKey for Mac; turning it off gives Caps Lock back as a
+    // plain capitals key. docs/shift-and-caps-lock.md lists every combination.
     static var capsLockSwitchEnabled: Bool {
         get { UserDefaults.standard.bool(forKey: Key.capsLockSwitchEnabled) }
         set { UserDefaults.standard.set(newValue, forKey: Key.capsLockSwitchEnabled) }
+    }
+
+    // 臨時英數: when true, Shift + a letter types that one English letter, lowercase, or uppercase
+    // with Caps Lock on (see QuickEnglish). On by default, as in the original Yahoo! KeyKey for Mac.
+    // Off, Shift + a letter goes to the app, which types the capital.
+    static var quickEnglishEnabled: Bool {
+        get { UserDefaults.standard.bool(forKey: Key.quickEnglishEnabled) }
+        set { UserDefaults.standard.set(newValue, forKey: Key.quickEnglishEnabled) }
     }
 
     #if KEYKEY_USER_PHRASES

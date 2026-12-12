@@ -453,25 +453,16 @@ final class InputController: IMKInputController {
         // with Space/Return/arrows from being eaten by the paging/commit branches below.
         if KeyEventPolicy.isSystemShortcut(event.modifierFlags) { return false }
 
-        // 臨時英數 (quick English), classic Yahoo! KeyKey style: Shift + a letter (and no other
-        // modifier) emits that English letter directly. Case follows CAPS LOCK, not Shift — Shift
-        // is only the trigger — so it's lowercase with Caps off, uppercase with Caps on. Any
-        // active composition/association is committed first — the first candidate of the page on
-        // screen, as Return commits — and the next unshifted key resumes 中文.
-        // ⌘/⌃/⌥ combinations are left alone so app shortcuts (⌘⇧S, etc.) still work.
-        if event.modifierFlags.contains(.shift),
-           event.modifierFlags.intersection([.control, .option, .command]).isEmpty,
-           let raw = event.charactersIgnoringModifiers?.first, raw.isASCII, raw.isLetter {
-            if !engine.composingText.isEmpty {
-                selectFirstCandidateOnScreen()
-                _ = commitCurrent(to: client)
-            } else if !associations.isEmpty {
-                clearAssociations()
-            }
-            let caps = event.modifierFlags.contains(.capsLock)
-            let letter = caps ? String(raw).uppercased() : String(raw).lowercased()
-            client.insertText(letter, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
-            return true
+        // 臨時英數 (quick English), as in the original Yahoo! KeyKey for Mac: Shift + a letter (and
+        // no other modifier) types that English letter directly. Case follows CAPS LOCK, not
+        // Shift — Shift is only the trigger — so it's lowercase with Caps off, uppercase with Caps
+        // on. With the option off, the key goes to the app, which types the capital. Either way
+        // any composition/association is finished first — the first candidate of the page on
+        // screen, as Return commits — and the next unshifted key resumes 中文. QuickEnglish
+        // decides; ⌘/⌃/⌥ combinations are not its keys, so app shortcuts (⌘⇧S) still work.
+        if let consumed = execute(QuickEnglish.route(event, enabled: Preferences.quickEnglishEnabled),
+                                  client: client) {
+            return consumed
         }
 
         // 全形空白 (issue #135): with the option on, Shift + Space types a full-width space (　) in
@@ -846,9 +837,9 @@ final class InputController: IMKInputController {
         return consumed
     }
 
-    // Carry out CapsLockSwitch's answer. Nil means the key is not the switch's: route it as before.
-    // Otherwise it is what handle() returns: true when KeyKey typed the key itself.
-    private func execute(_ action: CapsLockSwitch.Action, client: IMKTextInput) -> Bool? {
+    // Carry out CapsLockSwitch's or QuickEnglish's answer. Nil means the key is not the rule's:
+    // route it as before. Otherwise it is what handle() returns: true when KeyKey typed the key.
+    private func execute(_ action: EnglishKeyAction, client: IMKTextInput) -> Bool? {
         switch action {
         case .route:
             return nil
