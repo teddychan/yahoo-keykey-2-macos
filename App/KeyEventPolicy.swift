@@ -282,21 +282,43 @@ struct AmbiguousSpaceHold {
     }
 }
 
+/// What InputController does with a key that one of the English rules (CapsLockSwitch,
+/// QuickEnglish) answered for. One executor runs both, so they finish a composition the same way.
+enum EnglishKeyAction: Equatable {
+    /// Finish what is on screen (commit the first candidate on screen, or dismiss 聯想), then
+    /// hand the event to the app.
+    case finishThenPass
+    /// Hand the event to the app and change nothing.
+    case pass
+    /// Not this rule's key: it goes on through handle() exactly as without the rule.
+    case route
+    /// An English letter: finish what is on screen, then KeyKey types this text itself.
+    case finishThenInsert(String)
+}
+
+/// 臨時英數 (quick English), issue #203's Shift half, as in the original Yahoo! KeyKey for Mac:
+/// Shift + a letter types that one English letter and the next key is Chinese again. The case
+/// follows Caps Lock, not Shift: lowercase with the light off, uppercase with it on.
+/// Turned off (Preferences.quickEnglishEnabled), Shift + a letter goes to the app, which types
+/// the capital as the ABC keyboard does; anything composing is finished first either way.
+/// ⌘/⌃/⌥ with Shift are left alone, so app shortcuts such as ⌘⇧S still work.
+enum QuickEnglish {
+    static func route(_ event: NSEvent, enabled: Bool) -> EnglishKeyAction {
+        guard event.type == .keyDown, event.modifierFlags.contains(.shift),
+              event.modifierFlags.intersection([.control, .option, .command]).isEmpty,
+              let raw = event.charactersIgnoringModifiers, raw.count == 1,
+              let letter = raw.first, letter.isASCII, letter.isLetter else { return .route }
+        guard enabled else { return .finishThenPass }
+        let caps = event.modifierFlags.contains(.capsLock)
+        return .finishThenInsert(caps ? raw.uppercased() : raw.lowercased())
+    }
+}
+
 /// Caps Lock as the 中/英 switch (issues #203, #205), one decision InputController only executes.
 /// With 以 Caps Lock（中／英）鍵切換中英文 on, the Caps Lock state carried by each event is the mode:
 /// on is English, off is Chinese. Nothing is stored, so the mode cannot drift from the light.
 enum CapsLockSwitch {
-    enum Action: Equatable {
-        /// Finish what is on screen (commit the first candidate on screen, or dismiss 聯想), then
-        /// hand the event to the app.
-        case finishThenPass
-        /// Hand the event to the app and change nothing.
-        case pass
-        /// Not English mode: the key goes on through handle() exactly as without this option.
-        case route
-        /// An English letter: finish what is on screen, then KeyKey types this text itself.
-        case finishThenInsert(String)
-    }
+    typealias Action = EnglishKeyAction
 
     /// Caps Lock's virtual key code (kVK_CapsLock).
     static let capsLockKeyCode: UInt16 = 57

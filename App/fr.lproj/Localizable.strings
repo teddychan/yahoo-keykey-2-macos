@@ -12,6 +12,8 @@
 "keykey.general.shiftSpaceFullWidthSpaceHint" = "S’applique à 倉頡, 速成, 注音 et 拼音 : Maj + Espace saisit une espace pleine largeur (　), de la largeur d’un caractère chinois, au lieu d’agir comme Espace. Ce que vous êtes en train de composer est d’abord validé.";
 "keykey.general.capsLockSwitch" = "Verr. Maj (la touche 中/英) bascule entre chinois et anglais";
 "keykey.general.capsLockSwitchHint" = "Voyant Verr. Maj allumé, vous tapez en anglais ; éteint, vous revenez au chinois. Avec cette option, maintenez Maj pour taper une majuscule. Si Verr. Maj est déjà allumé quand vous passez à KeyKey, vous commencez en anglais.";
+"keykey.general.quickEnglish" = "Maj + une lettre saisit cette lettre latine (臨時英數)";
+"keykey.general.quickEnglishHint" = "Maintenez Maj et appuyez sur une lettre pour saisir cette lettre latine, puis continuez en chinois : minuscule avec le voyant Verr. Maj éteint, majuscule s’il est allumé. Désactivé, Maj + une lettre saisit une majuscule.";
 "keykey.general.associatedPhrases" = "Expressions associées (聯想)";
 "keykey.general.associationContinuationOnly" = "N’afficher que la suite dans les expressions associées";
 "keykey.general.associationContinuationOnlyHint" = "Affiche 係／心／於 au lieu de 關係, comme le Yahoo! KeyKey d’origine. Ce qui est validé ne change pas.";

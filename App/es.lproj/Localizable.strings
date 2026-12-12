@@ -12,6 +12,8 @@
 "keykey.general.shiftSpaceFullWidthSpaceHint" = "Se aplica a 倉頡, 速成, 注音 y 拼音: Mayús + Espacio escribe un espacio de ancho completo (　), del ancho de un carácter chino, en lugar de funcionar como Espacio. Lo que estés componiendo se confirma primero.";
 "keykey.general.capsLockSwitch" = "Bloq Mayús (la tecla 中/英) cambia entre chino e inglés";
 "keykey.general.capsLockSwitchHint" = "Con la luz de Bloq Mayús encendida escribes en inglés; al apagarla vuelves al chino. Con esta opción activada, mantén pulsada Mayús para escribir una mayúscula. Si el indicador de Bloq Mayús ya está encendido al cambiar a KeyKey, empiezas en inglés.";
+"keykey.general.quickEnglish" = "Mayús + una letra escribe esa letra latina (臨時英數)";
+"keykey.general.quickEnglishHint" = "Mantén pulsada Mayús y pulsa una letra para escribir esa letra latina y seguir en chino: minúscula con la luz de Bloq Mayús apagada, mayúscula con ella encendida. Si lo desactivas, Mayús + una letra escribe una mayúscula.";
 "keykey.general.associatedPhrases" = "Frases asociadas (聯想)";
 "keykey.general.associationContinuationOnly" = "Mostrar solo la continuación en las frases asociadas";
 "keykey.general.associationContinuationOnlyHint" = "Muestra 係／心／於 en lugar de 關係, como el Yahoo! KeyKey original. Lo que se confirma no cambia.";

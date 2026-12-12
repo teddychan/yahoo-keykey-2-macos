@@ -12,6 +12,8 @@
 "keykey.general.shiftSpaceFullWidthSpaceHint" = "Applies to 倉頡, 速成, 注音 and 拼音: Shift + Space types a full-width space (　), the width of one Chinese character, instead of acting like Space. Anything you are composing is committed first.";
 "keykey.general.capsLockSwitch" = "Caps Lock (the 中/英 key) switches between Chinese and English";
 "keykey.general.capsLockSwitchHint" = "With the Caps Lock light on, you type English; turn it off to go back to Chinese. With this on, hold Shift to type a capital letter. If Caps Lock is already on when you switch to KeyKey, you start in English.";
+"keykey.general.quickEnglish" = "Shift + a letter types that English letter (臨時英數)";
+"keykey.general.quickEnglishHint" = "Hold Shift and press a letter to type that one English letter, then carry on in Chinese: lowercase with the Caps Lock light off, uppercase with it on. Turn this off and Shift + a letter types a capital letter.";
 "keykey.general.associatedPhrases" = "Associated phrases (聯想)";
 "keykey.general.associationContinuationOnly" = "Show only the continuation in associated phrases";
 "keykey.general.associationContinuationOnlyHint" = "Show 係／心／於 instead of 關係, like the original Yahoo! KeyKey. What you commit is unchanged.";

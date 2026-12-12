@@ -15,7 +15,8 @@ final class PreferencesTests: XCTestCase {
                     "codeHintEnabled", "associationSelectionTrigger", "strokeConfirmationEnabled",
                     "adaptiveCandidateOrderEnabled", "zhuyinLayout", "zhuyinSmartEnabled",
                     "shiftSpaceFullWidthSpaceEnabled", "completionsEnabled",
-                    "ambiguousCodeSpaceHoldEnabled", "capsLockSwitchEnabled"] {
+                    "ambiguousCodeSpaceHoldEnabled", "capsLockSwitchEnabled",
+                    "quickEnglishEnabled"] {
             defaults.removeObject(forKey: key)
         }
         super.tearDown()
@@ -108,6 +109,11 @@ final class PreferencesTests: XCTestCase {
         XCTAssertTrue(Preferences.capsLockSwitchEnabled)
         Preferences.capsLockSwitchEnabled = false
         XCTAssertFalse(Preferences.capsLockSwitchEnabled)
+
+        Preferences.quickEnglishEnabled = false
+        XCTAssertFalse(Preferences.quickEnglishEnabled)
+        Preferences.quickEnglishEnabled = true
+        XCTAssertTrue(Preferences.quickEnglishEnabled)
     }
 
     // Issue #61: absent (never set) must read false, so an existing install keeps today's
@@ -163,18 +169,19 @@ final class PreferencesTests: XCTestCase {
     }
     #endif
 
-    // Issues #203, #205: absent (never set) must read false, so Caps Lock keeps only setting
-    // 臨時英數's case on an existing install until the user opts in.
-    func testCapsLockSwitchDefaultsOffWhenAbsent() {
-        defaults.removeObject(forKey: "capsLockSwitchEnabled")
-        XCTAssertFalse(Preferences.capsLockSwitchEnabled)
-    }
-
-    // An unregistered key also reads false, so check the registration itself.
-    func testCapsLockSwitchIsRegisteredOff() {
+    // Issues #203, #205: both English rules are ON by default, as in the original Yahoo! KeyKey for
+    // Mac, where Caps Lock always typed English and Shift + a letter always typed one English
+    // letter. The registration is what an install that never touched them relies on, so it is
+    // checked directly: an unregistered key would read false.
+    func testCapsLockSwitchAndQuickEnglishAreRegisteredOn() {
         Preferences.registerDefaults()
         let registered = defaults.volatileDomain(forName: UserDefaults.registrationDomain)
-        XCTAssertEqual(registered["capsLockSwitchEnabled"] as? Bool, false)
+        XCTAssertEqual(registered["capsLockSwitchEnabled"] as? Bool, true)
+        XCTAssertEqual(registered["quickEnglishEnabled"] as? Bool, true)
+        defaults.removeObject(forKey: "capsLockSwitchEnabled")
+        defaults.removeObject(forKey: "quickEnglishEnabled")
+        XCTAssertTrue(Preferences.capsLockSwitchEnabled)
+        XCTAssertTrue(Preferences.quickEnglishEnabled)
     }
 
     // Issue #85: this is the one new toggle that defaults ON, so the registered default is what
@@ -252,7 +259,8 @@ final class PreferencesTests: XCTestCase {
                     "codeHintEnabled", "associationSelectionTrigger", "strokeConfirmationEnabled",
                     "adaptiveCandidateOrderEnabled", "zhuyinLayout", "zhuyinSmartEnabled",
                     "shiftSpaceFullWidthSpaceEnabled", "completionsEnabled",
-                    "ambiguousCodeSpaceHoldEnabled", "capsLockSwitchEnabled"] {
+                    "ambiguousCodeSpaceHoldEnabled", "capsLockSwitchEnabled",
+                    "quickEnglishEnabled"] {
             defaults.removeObject(forKey: key)
         }
         Preferences.registerDefaults()
@@ -269,7 +277,8 @@ final class PreferencesTests: XCTestCase {
         // on a value some earlier test left behind.
         XCTAssertTrue(Preferences.adaptiveCandidateOrderEnabled)
         XCTAssertFalse(Preferences.shiftSpaceFullWidthSpaceEnabled)
-        XCTAssertFalse(Preferences.capsLockSwitchEnabled)
+        XCTAssertTrue(Preferences.capsLockSwitchEnabled)
+        XCTAssertTrue(Preferences.quickEnglishEnabled)
         XCTAssertFalse(Preferences.completionsEnabled)
         XCTAssertEqual(Preferences.cangjieVersion, .v5)
         XCTAssertEqual(Preferences.associationSelectionTrigger, .number)
