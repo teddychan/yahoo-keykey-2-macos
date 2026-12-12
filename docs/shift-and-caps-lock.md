@@ -36,8 +36,8 @@ With the Caps Lock switch turned on, light on: `a` → a, Shift + `a` → A.
 from macOS as a capital. That is what the code does; it has not been checked on screen yet. In 拼音
 the capital goes into the syllable being typed.
 
-Whenever a letter is typed in English (any **bold** cell above), anything being composed is finished
-first: the first candidate on screen is committed (拼音 and 智慧選字: the whole phrase as shown), and 聯想
+Whenever KeyKey types a letter in English (any **bold** cell above except the starred ones, which the
+app types), anything being composed is finished first: the first candidate on screen is committed (拼音 and 智慧選字: the whole phrase as shown), and 聯想
 suggestions are closed. A code no character matches (no candidates, for example 倉頡 田木月) has nothing
 to commit and is dropped, as Space, Return, punctuation and switching apps already drop it.
 
@@ -65,8 +65,9 @@ In English, every key finishes anything still being composed before it does anyt
 | 拼音 or 智慧選字 phrase | the whole phrase is committed as shown | — | nothing |
 | 聯想 suggestions | the suggestions close; nothing is typed | — | nothing |
 
-The light is the mode. KeyKey never turns it on or off. Switching to KeyKey from another input source
-with the light already on starts in English.
+With the Caps Lock switch on, the light is the mode. KeyKey never turns it on or off. Switching to
+KeyKey from another input source with the light already on starts in English. With the switch off (the
+default), the light only changes the case, as in the Letters table.
 
 ## Compared with the original Yahoo! KeyKey for Mac
 
