@@ -169,19 +169,28 @@ final class PreferencesTests: XCTestCase {
     }
     #endif
 
-    // Issues #203, #205: both English rules are ON by default, as in the original Yahoo! KeyKey for
-    // Mac, where Caps Lock always typed English and Shift + a letter always typed one English
-    // letter. The registration is what an install that never touched them relies on, so it is
-    // checked directly: an unregistered key would read false.
-    func testCapsLockSwitchAndQuickEnglishAreRegisteredOn() {
+    // Issues #203, #205: the Caps Lock switch is OFF by default, so an existing install keeps Caps
+    // Lock as a capitals key until the user opts in; 臨時英數 is ON, as it always was. The
+    // registration is what an install that never touched them relies on, so it is checked
+    // directly: an unregistered key would read false.
+    func testCapsLockSwitchIsRegisteredOffAndQuickEnglishOn() {
         Preferences.registerDefaults()
         let registered = defaults.volatileDomain(forName: UserDefaults.registrationDomain)
-        XCTAssertEqual(registered["capsLockSwitchEnabled"] as? Bool, true)
+        XCTAssertEqual(registered["capsLockSwitchEnabled"] as? Bool, false)
         XCTAssertEqual(registered["quickEnglishEnabled"] as? Bool, true)
         defaults.removeObject(forKey: "capsLockSwitchEnabled")
         defaults.removeObject(forKey: "quickEnglishEnabled")
-        XCTAssertTrue(Preferences.capsLockSwitchEnabled)
+        XCTAssertFalse(Preferences.capsLockSwitchEnabled)
         XCTAssertTrue(Preferences.quickEnglishEnabled)
+    }
+
+    // A user's own choice survives registration: registering again never rewrites a stored value.
+    func testStoredChoicesSurviveRegistration() {
+        Preferences.quickEnglishEnabled = false
+        Preferences.capsLockSwitchEnabled = true
+        Preferences.registerDefaults()
+        XCTAssertFalse(Preferences.quickEnglishEnabled)
+        XCTAssertTrue(Preferences.capsLockSwitchEnabled)
     }
 
     // Issue #85: this is the one new toggle that defaults ON, so the registered default is what
@@ -277,7 +286,7 @@ final class PreferencesTests: XCTestCase {
         // on a value some earlier test left behind.
         XCTAssertTrue(Preferences.adaptiveCandidateOrderEnabled)
         XCTAssertFalse(Preferences.shiftSpaceFullWidthSpaceEnabled)
-        XCTAssertTrue(Preferences.capsLockSwitchEnabled)
+        XCTAssertFalse(Preferences.capsLockSwitchEnabled)
         XCTAssertTrue(Preferences.quickEnglishEnabled)
         XCTAssertFalse(Preferences.completionsEnabled)
         XCTAssertEqual(Preferences.cangjieVersion, .v5)

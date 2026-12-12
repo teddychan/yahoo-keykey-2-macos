@@ -74,8 +74,9 @@ enum Preferences {
             Key.zhuyinLayout: ZhuyinLayout.dachen.rawValue,
             Key.zhuyinSmartEnabled: false,
             Key.shiftSpaceFullWidthSpaceEnabled: false,
-            // Both on, as in the original Yahoo! KeyKey for Mac (see CapsLockSwitch, QuickEnglish).
-            Key.capsLockSwitchEnabled: true,
+            // The Caps Lock switch is opt-in; 臨時英數 is on, as it always was (see CapsLockSwitch,
+            // QuickEnglish).
+            Key.capsLockSwitchEnabled: false,
             Key.quickEnglishEnabled: true,
         ])
         #if KEYKEY_USER_PHRASES
@@ -198,9 +199,10 @@ enum Preferences {
     }
 
     // When true, Caps Lock switches between 中文 and English (issues #203, #205): with the light
-    // on KeyKey types English, with it off the active input method (see CapsLockSwitch). On by
-    // default, as in the original Yahoo! KeyKey for Mac; turning it off gives Caps Lock back as a
-    // plain capitals key. docs/shift-and-caps-lock.md lists every combination.
+    // on KeyKey types English, with it off the active input method (see CapsLockSwitch). Off by
+    // default, because it takes Caps Lock away as a way to type capitals while KeyKey is active;
+    // the original Yahoo! KeyKey for Mac had it always on. docs/shift-and-caps-lock.md lists every
+    // combination.
     static var capsLockSwitchEnabled: Bool {
         get { UserDefaults.standard.bool(forKey: Key.capsLockSwitchEnabled) }
         set { UserDefaults.standard.set(newValue, forKey: Key.capsLockSwitchEnabled) }

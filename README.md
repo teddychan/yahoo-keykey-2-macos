@@ -131,8 +131,9 @@ rm -rf ~/Library/HTTPStorages/com.dragonapp.inputmethod.yahoo-keykey
   in 注音 you can look up how to type the same character in 倉頡.
 - **臨時英數** — hold **Shift** and press a letter to type that one English letter without
   switching input source: lowercase, or uppercase with Caps Lock on. A setting turns it off.
-- **Caps Lock for English** — with the Caps Lock light on, KeyKey types English (lowercase, Shift
-  for capitals); with it off, Chinese, as in the original Yahoo! KeyKey for Mac. On by default.
+- **Caps Lock for English** — turn on **以 Caps Lock（中／英）鍵切換中英文** and, with the Caps Lock
+  light on, KeyKey types English (lowercase, Shift for capitals); with it off, Chinese, as in the
+  original Yahoo! KeyKey for Mac. Off by default.
   [docs/shift-and-caps-lock.md](docs/shift-and-caps-lock.md) lists what every key types with each
   setting.
 - **字根開頭相同的字** — turn on **顯示字根開頭相同的字** in Settings and typing 竹 in 倉頡 or

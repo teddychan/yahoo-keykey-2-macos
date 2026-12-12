@@ -256,6 +256,11 @@ final class ConfigContentTests: XCTestCase {
         XCTAssertEqual(chinese["keykey.general.capsLockSwitchHint"],
                        "Caps Lock 亮燈時輸入英文，熄燈時回到中文。開啟後，輸入大寫字母要按住 Shift。"
                            + "切換到 KeyKey 時若 Caps Lock 已亮燈，會從英文開始。")
+        // 臨時英數's signed-off label and hint.
+        XCTAssertEqual(chinese["keykey.general.quickEnglish"], "Shift + 字母輸入小寫英文（臨時英數）")
+        XCTAssertEqual(chinese["keykey.general.quickEnglishHint"],
+                       "Caps Lock 亮著時輸入大寫。關閉這個選項時，Shift + 字母會先送出正在輸入的字，"
+                           + "再輸入大寫字母，與其他 App 相同。")
     }
 
     /// The locale codes KeyKey ships its own strings in, read from the `.lproj` directories.

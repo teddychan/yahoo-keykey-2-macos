@@ -4,8 +4,8 @@
 **Issues:** [#203](https://github.com/teddychan/yahoo-keykey-2-macos/issues/203) (switch input methods with
 Caps Lock), [#205](https://github.com/teddychan/yahoo-keykey-2-macos/issues/205) (the 中/英 key does nothing)
 **Status:** Approved 2026-12-12: product took the recommended answer on all five product
-questions, and design approved the Settings row. **Revised the same day to match the original Yahoo! KeyKey
-for Mac: on by default, plus a 臨時英數 setting (see "Revision: the original Yahoo! KeyKey for Mac" at the
+questions, and design approved the Settings row. **Revised the same day after the original Yahoo! KeyKey
+for Mac: a 臨時英數 setting, on by default; the Caps Lock switch stays off by default (see "Revision: the original Yahoo! KeyKey for Mac" at the
 end, and [docs/shift-and-caps-lock.md](../../shift-and-caps-lock.md) for every combination).** Built in the
 same PR.
 **Target version:** the next minor version after 2.20.2 (a new feature bumps Y).
@@ -410,7 +410,7 @@ with Chinese, and a too-quick tap on an Apple keyboard does nothing in either mo
 
 ## Decisions (2026-12-12)
 
-Product approved the recommended answer to all five product questions below (answer 1 is superseded by
+Product approved the recommended answer to all five product questions below (answer 1 still holds after
 the revision at the end):
 
 1. **Off by default.**
@@ -465,14 +465,18 @@ Yahoo! KeyKey for Mac. Its source (Yahoo! KeyKey 1.1.2528, BSD-licensed; the 倉
 
 Changes:
 
-1. **以 Caps Lock（中／英）鍵切換中英文 is on by default** (`capsLockSwitchEnabled` registered true). It stays a
-   setting, so Caps Lock can still be a plain capitals key.
-2. **New setting: Shift + 字母輸入英文字母（臨時英數）**, `quickEnglishEnabled`, on by default, in 一般 ▸ 輸入
-   right before Shift + 空白鍵輸入全形空白. On: as before. Off: Shift + a letter goes to the app, which types
-   the capital as ABC does (the original 注音 module had a similar option, "Shift always types a capital").
-   Anything being composed is finished first either way.
+1. **以 Caps Lock（中／英）鍵切換中英文 stays off by default** (`capsLockSwitchEnabled` registered false), as
+   decided above. A first version of this revision turned it on by default; the maintainer asked for it off
+   again, so Caps Lock keeps typing capitals until the user turns the switch on.
+2. **New setting: Shift + 字母輸入小寫英文（臨時英數）**, `quickEnglishEnabled`, on by default, in 一般 ▸ 輸入
+   right before Shift + 空白鍵輸入全形空白, with the hint 「Caps Lock 亮著時輸入大寫。關閉這個選項時，Shift +
+   字母會先送出正在輸入的字，再輸入大寫字母，與其他 App 相同。」 On: as before. Off: Shift + a letter goes to
+   the app, which types the capital as ABC does (the original 注音 module had a similar option, "Shift
+   always types a capital"). Anything being composed is finished first either way. It claims exactly the
+   events the old built-in rule claimed: Shift (no ⌘/⌃/⌥) with an ASCII letter as the first character.
 3. **Kept on purpose:** Caps Lock while composing commits the first candidate on screen instead of throwing
-   the code away, because typed text must never be dropped.
+   the code away. A code no character matches has nothing to commit and is dropped, as Space, Return,
+   punctuation and focus loss already drop it.
 4. **Not added:** the Windows-only Shift tap toggle.
 
 Design: `QuickEnglish` (in `App/KeyEventPolicy.swift`) decides 臨時英數 the way `CapsLockSwitch` decides
