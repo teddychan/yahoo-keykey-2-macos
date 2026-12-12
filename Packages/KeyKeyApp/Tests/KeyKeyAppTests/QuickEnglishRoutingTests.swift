@@ -14,7 +14,7 @@ final class QuickEnglishRoutingTests: XCTestCase {
                          isARepeat: false, keyCode: keyCode)!
     }
 
-    // MARK: On (the default)
+    // MARK: On
 
     func testShiftLetterTypesTheLowercaseLetter() {
         // macOS reports Shift + a as "A"; the original KeyKey reversed it to "a".
@@ -37,6 +37,24 @@ final class QuickEnglishRoutingTests: XCTestCase {
         for lock: NSEvent.ModifierFlags in [[], [.capsLock]] {
             XCTAssertEqual(QuickEnglish.route(key("A", keyCode: 0, lock.union(.shift)), enabled: false),
                            .finishThenPass)
+        }
+    }
+
+    // MARK: An event carrying more than one character
+
+    func testMultiCharacterEventIsClaimedAsTheOldInlineBlockClaimedIt() {
+        // Before the setting, handle() took any Shift event whose first character (ignoring
+        // modifiers) was an ASCII letter, and typed that one letter. The rule claims exactly the
+        // same events, so a multi-character event is never handed on to the engines (拼音 would
+        // append it to the composition).
+        let ab = key("AB", keyCode: 0, .shift)
+        XCTAssertEqual(QuickEnglish.route(ab, enabled: true), .finishThenInsert("a"))
+        XCTAssertEqual(QuickEnglish.route(key("AB", keyCode: 0, [.shift, .capsLock]), enabled: true),
+                       .finishThenInsert("A"))
+        XCTAssertEqual(QuickEnglish.route(ab, enabled: false), .finishThenPass)
+        // First character not an ASCII letter: never the rule's, on or off.
+        for enabled in [true, false] {
+            XCTAssertEqual(QuickEnglish.route(key("1A", keyCode: 18, .shift), enabled: enabled), .route)
         }
     }
 

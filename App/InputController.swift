@@ -859,15 +859,15 @@ final class InputController: IMKInputController {
     // (拼音 and 智慧選字: the whole phrase with each word's current choice, ignoring a 智慧注音
     // arrow highlight), or dismiss 聯想 without inserting anything — the rule 臨時英數 and
     // 全形空白 follow. No 聯想 is offered for that commit.
+    // A code no character matches commits nothing, as Space and Return do (FinishOnScreen).
     private func finishOnScreen(_ client: IMKTextInput) {
-        switch SessionEndPolicy.action(hasComposition: !engine.composingText.isEmpty,
-                                       hasAssociations: !associations.isEmpty) {
+        switch FinishOnScreen.prepare(engine: engine, hasAssociations: !associations.isEmpty,
+                                      candidatePage: candidatePage, pageSize: InputController.pageSize) {
         case .idle:
             break
         case .dismiss:
             clearAssociations()
         case .commit:
-            selectFirstCandidateOnScreen()
             _ = commitCurrent(to: client)
         }
         candidateWindow.hide()
@@ -1012,8 +1012,7 @@ final class InputController: IMKInputController {
     // 拼音 is left alone: its commit is the whole phrase, and selecting would override the cursor
     // node's own choice.
     private func selectFirstCandidateOnScreen() {
-        guard !(engine is PhraseComposingEngine), !engine.candidates.isEmpty else { return }
-        engine.selectCandidate(candidatePage * InputController.pageSize)
+        FinishOnScreen.selectFirstCandidate(engine: engine, page: candidatePage, pageSize: InputController.pageSize)
     }
 
     // Leave association mode: drop the suggestions, reset paging, hide the candidate window.

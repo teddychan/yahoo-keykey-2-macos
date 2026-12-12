@@ -306,11 +306,13 @@ enum QuickEnglish {
     static func route(_ event: NSEvent, enabled: Bool) -> EnglishKeyAction {
         guard event.type == .keyDown, event.modifierFlags.contains(.shift),
               event.modifierFlags.intersection([.control, .option, .command]).isEmpty,
-              let raw = event.charactersIgnoringModifiers, raw.count == 1,
-              let letter = raw.first, letter.isASCII, letter.isLetter else { return .route }
+              // The first character only, as the inline rule before this setting read it: an
+              // event carrying more characters is still this rule's, and types its first letter.
+              let letter = event.charactersIgnoringModifiers?.first,
+              letter.isASCII, letter.isLetter else { return .route }
         guard enabled else { return .finishThenPass }
         let caps = event.modifierFlags.contains(.capsLock)
-        return .finishThenInsert(caps ? raw.uppercased() : raw.lowercased())
+        return .finishThenInsert(caps ? letter.uppercased() : letter.lowercased())
     }
 }
 
@@ -376,6 +378,30 @@ enum SessionEndPolicy {
     static func action(hasComposition: Bool, hasAssociations: Bool) -> Action {
         if hasComposition { return .commit }
         return hasAssociations ? .dismiss : .idle
+    }
+}
+
+/// Finishing what is on screen before English (the finish in EnglishKeyAction, and 全形空白):
+/// the engine side of InputController.finishOnScreen. A composition commits the first candidate
+/// of the page on screen, the one Return commits; 拼音 commits its whole phrase, so nothing is
+/// selected there; 聯想 alone is dismissed. A code no character matches has nothing to keep and
+/// commits nothing, as Space, Return, punctuation and focus loss already do.
+enum FinishOnScreen {
+    /// Selects the first candidate of page `candidatePage` in `engine` when a composition will be
+    /// committed, and returns what the controller does next.
+    static func prepare(engine: InputEngine, hasAssociations: Bool,
+                        candidatePage: Int, pageSize: Int) -> SessionEndPolicy.Action {
+        let action = SessionEndPolicy.action(hasComposition: !engine.composingText.isEmpty,
+                                             hasAssociations: hasAssociations)
+        if action == .commit { selectFirstCandidate(engine: engine, page: candidatePage, pageSize: pageSize) }
+        return action
+    }
+
+    /// The first candidate of the page on screen, so a commit takes a character the user can
+    /// see: page 2's first, not page 1's. Not in 拼音, whose commit is the whole phrase.
+    static func selectFirstCandidate(engine: InputEngine, page: Int, pageSize: Int) {
+        guard !(engine is PhraseComposingEngine), !engine.candidates.isEmpty else { return }
+        engine.selectCandidate(page * pageSize)
     }
 }
 
