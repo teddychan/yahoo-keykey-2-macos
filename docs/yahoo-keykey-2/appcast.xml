@@ -3,13 +3,13 @@
     <channel>
         <title>YahooKeyKey2</title>
         <item>
-            <title>2.20.2</title>
-            <pubDate>Fri, 11 Dec 2026 17:47:59 +0000</pubDate>
-            <sparkle:version>300</sparkle:version>
-            <sparkle:shortVersionString>2.20.2</sparkle:shortVersionString>
+            <title>2.21.0</title>
+            <pubDate>Sun, 13 Dec 2026 02:16:41 +0000</pubDate>
+            <sparkle:version>321</sparkle:version>
+            <sparkle:shortVersionString>2.21.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/teddychan/yahoo-keykey-2-macos/releases/download/v2.20.2/YahooKeyKey2-2.20.2.zip" length="5090275" type="application/octet-stream" sparkle:edSignature="bgNZD7nkVJZnLYm5N+guUe6t7i2X638k6GwhU/mRd1EPmPzMA5dnCotyKTyl6ClLMDkniPD3g5RC4dxg+LdkDQ=="/>
+            <enclosure url="https://github.com/teddychan/yahoo-keykey-2-macos/releases/download/v2.21.0/YahooKeyKey2-2.21.0.zip" length="5098669" type="application/octet-stream" sparkle:edSignature="iU2Bsmfg6Wa65oAH67+X11OE0F02xAg5ftS9lRZjcnhD70hKURGHrJx4ZYIfcS9+AVgPZE99J1y7dvUDO5OUDw=="/>
         </item>
     </channel>
 </rss>
