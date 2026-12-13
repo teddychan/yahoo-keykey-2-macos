@@ -66,8 +66,10 @@
 "keykey.general.installSignatureUnreadable" = "Yahoo! KeyKey 2 could not confirm its own signature. Reinstall it from the latest release and try again.";
 
 /* What's New pane */
-"app.whatsNew.summary" = "倉頡 wildcard candidates now list common characters first.";
-"app.whatsNew.changed1" = "A 倉頡 code with *, such as 廿*木, now lists the most common characters first in both 三代倉頡 and 五代倉頡. With 三代倉頡 the list used to follow code order, which put 藥 on page 8. A code typed in full keeps Yahoo! KeyKey’s order.";
+"app.whatsNew.summary" = "Caps Lock can switch between Chinese and English, and 臨時英數 has its own setting.";
+"app.whatsNew.added1" = "Turn on “Caps Lock (the 中/英 key) switches between Chinese and English” in Settings: with the Caps Lock light on you type English, and with it off you are back in Chinese. Hold Shift for a capital letter. It is off by default.";
+"app.whatsNew.added2" = "臨時英數 now has its own setting, “Shift + a letter types a lowercase English letter (臨時英數)”. It is on by default, so nothing changes. Turned off, Shift + a letter types a capital letter, as in other apps.";
+"app.whatsNew.changed1" = "Built with DragonKit 4.6.0.";
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "Disable Yahoo! KeyKey 2's input methods from Input Sources";

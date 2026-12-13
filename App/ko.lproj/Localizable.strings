@@ -66,8 +66,10 @@
 "keykey.general.installSignatureUnreadable" = "Yahoo! KeyKey 2가 자신의 서명을 확인할 수 없습니다. 최신 릴리스로 다시 설치한 다음 다시 시도하십시오.";
 
 /* What's New pane */
-"app.whatsNew.summary" = "倉頡 와일드카드 후보가 자주 쓰는 문자부터 표시됩니다.";
-"app.whatsNew.changed1" = "廿*木처럼 *가 들어간 倉頡 코드는 三代倉頡과 五代倉頡 모두에서 자주 쓰는 문자가 먼저 표시됩니다. 三代倉頡에서는 지금까지 코드 순서로 표시되어 藥이 8페이지에 있었습니다. 코드를 모두 입력하면 지금처럼 Yahoo! KeyKey의 순서를 따릅니다.";
+"app.whatsNew.summary" = "Caps Lock으로 중국어와 영어를 전환할 수 있고, 臨時英數에 별도 설정이 생겼습니다.";
+"app.whatsNew.added1" = "설정에서 'Caps Lock(中/英) 키로 중국어와 영어 전환'을 켜면 Caps Lock 표시등이 켜져 있을 때 영어를 입력하고, 끄면 중국어로 돌아갑니다. 대문자는 Shift를 누른 채 입력합니다. 기본값은 꺼짐입니다.";
+"app.whatsNew.added2" = "臨時英數에 별도 설정 'Shift + 문자로 영문 소문자 입력(臨時英數)'이 생겼습니다. 기본값은 켜짐이라 동작은 그대로입니다. 끄면 Shift + 문자는 다른 앱과 같이 대문자를 입력합니다.";
+"app.whatsNew.changed1" = "DragonKit 4.6.0으로 빌드했습니다.";
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "입력 소스에서 Yahoo! KeyKey 2의 입력 방식 사용 중지";

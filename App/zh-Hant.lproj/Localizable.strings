@@ -66,8 +66,10 @@
 "keykey.general.installSignatureUnreadable" = "Yahoo! KeyKey 2 無法確認自己的簽署。請從最新版本重新安裝後再試一次。";
 
 /* What's New pane */
-"app.whatsNew.summary" = "倉頡萬用字元的候選字改為常用字優先。";
-"app.whatsNew.changed1" = "輸入含萬用字元（*）的倉頡碼（例如 廿*木）時，三代倉頡和五代倉頡都會先列出常用字。三代倉頡以往依字碼排列，藥 要翻到第 8 頁。完整輸入的字碼仍維持 Yahoo! KeyKey 原本的順序。";
+"app.whatsNew.summary" = "Caps Lock 可切換中英文，臨時英數也有了自己的設定。";
+"app.whatsNew.added1" = "在設定中開啟「以 Caps Lock（中／英）鍵切換中英文」後，Caps Lock 亮燈時輸入英文，熄燈時回到中文；輸入大寫字母要按住 Shift。預設為關閉。";
+"app.whatsNew.added2" = "臨時英數有了自己的設定「Shift + 字母輸入小寫英文（臨時英數）」，預設開啟，用法不變。關閉後，Shift + 字母會輸入大寫字母，與其他 App 相同。";
+"app.whatsNew.changed1" = "改用 DragonKit 4.6.0 建置。";
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "從輸入來源中停用 Yahoo! KeyKey 2 的輸入方式";

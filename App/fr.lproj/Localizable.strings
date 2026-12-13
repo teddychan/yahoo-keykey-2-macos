@@ -66,8 +66,10 @@
 "keykey.general.installSignatureUnreadable" = "Yahoo! KeyKey 2 n’a pas pu vérifier sa propre signature. Réinstallez-le depuis la dernière version, puis réessayez.";
 
 /* What's New pane */
-"app.whatsNew.summary" = "Les candidats 倉頡 avec joker affichent d’abord les caractères courants.";
-"app.whatsNew.changed1" = "Un code 倉頡 avec *, comme 廿*木, affiche désormais d’abord les caractères les plus courants, en 三代倉頡 comme en 五代倉頡. En 三代倉頡, la liste suivait l’ordre des codes et 藥 se trouvait en page 8. Un code saisi en entier garde l’ordre de Yahoo! KeyKey.";
+"app.whatsNew.summary" = "Verr. Maj peut basculer entre chinois et anglais, et 臨時英數 a son propre réglage.";
+"app.whatsNew.added1" = "Activez « Verr. Maj (la touche 中/英) bascule entre chinois et anglais » dans les réglages : voyant allumé, vous tapez en anglais ; éteint, vous revenez au chinois. Maintenez Maj pour taper une majuscule. L’option est désactivée par défaut.";
+"app.whatsNew.added2" = "臨時英數 a désormais son propre réglage, « Maj + une lettre saisit une lettre anglaise en minuscule (臨時英數) ». Il est activé par défaut, donc rien ne change. Désactivé, Maj + une lettre saisit une majuscule, comme dans les autres apps.";
+"app.whatsNew.changed1" = "Compilé avec DragonKit 4.6.0.";
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "Désactiver les méthodes de saisie de Yahoo! KeyKey 2 dans les sources de saisie";

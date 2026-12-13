@@ -12,18 +12,20 @@ method, and each one gets a version entry of its own when it ships.
   聯想字詞. The built-in 聯想 list also keeps 60 phrases per character instead of 20, so 亞裔 and 西醫 can
   be reached.
 
-## Unreleased
+## 2.20.3
 
 - Added an optional setting, 以 Caps Lock（中／英）鍵切換中英文, under 設定… ▸ 一般 ▸ 輸入. With it
   on, Caps Lock switches between English and Chinese, as in the original Yahoo! KeyKey for Mac:
   light on types English, light off goes back to Chinese. English letters come out in lowercase,
-  and Shift types a capital. Pressing Caps Lock while composing first types what you were
-  composing: the first candidate on screen, or in 拼音 and 智慧選字 the whole phrase as shown. It stays
-  off until you enable it.
+  and Shift types a capital. If the light is already on when you switch to KeyKey, you start in
+  English. Pressing Caps Lock while composing first types what you were composing: the first
+  candidate on screen, or in 拼音 and 智慧選字 the whole phrase as shown. It stays off until you
+  enable it.
 - 臨時英數 (Shift + a letter types that English letter) now has its own setting, Shift + 字母輸入小寫英文
   （臨時英數）, on by default, so nothing changes unless you turn it off. Turned off, Shift + a letter
   first sends what you are typing, then types a capital letter, as in other apps.
 - docs/shift-and-caps-lock.md lists what every key types with each setting.
+- Updated to DragonKit 4.6.0. The About pane reads "Built with · DragonKit v4.6.0".
 
 ## 2.20.2
 

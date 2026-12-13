@@ -66,8 +66,10 @@
 "keykey.general.installSignatureUnreadable" = "Yahoo! KeyKey 2 no ha podido comprobar su propia firma. Vuelve a instalarlo desde la última versión e inténtalo de nuevo.";
 
 /* What's New pane */
-"app.whatsNew.summary" = "Los candidatos de 倉頡 con comodín muestran primero los caracteres más comunes.";
-"app.whatsNew.changed1" = "Un código de 倉頡 con *, como 廿*木, muestra ahora primero los caracteres más comunes, tanto en 三代倉頡 como en 五代倉頡. Con 三代倉頡 la lista seguía el orden de los códigos, y 藥 quedaba en la página 8. Un código escrito completo conserva el orden de Yahoo! KeyKey.";
+"app.whatsNew.summary" = "Bloq Mayús puede cambiar entre chino e inglés, y 臨時英數 tiene su propio ajuste.";
+"app.whatsNew.added1" = "Activa «Bloq Mayús (la tecla 中/英) cambia entre chino e inglés» en los ajustes: con la luz de Bloq Mayús encendida escribes en inglés; al apagarla vuelves al chino. Mantén pulsada Mayús para escribir una mayúscula. Viene desactivado.";
+"app.whatsNew.added2" = "臨時英數 tiene ahora su propio ajuste, «Mayús + una letra escribe una letra inglesa en minúscula (臨時英數)». Viene activado, así que nada cambia. Si lo desactivas, Mayús + una letra escribe una mayúscula, como en otras apps.";
+"app.whatsNew.changed1" = "Compilado con DragonKit 4.6.0.";
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "Desactivar los métodos de entrada de Yahoo! KeyKey 2 en Fuentes de entrada";
