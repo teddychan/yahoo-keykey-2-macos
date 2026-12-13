@@ -7,7 +7,9 @@ A plain-language list of changes in each version, newest first.
 - 聯想 offers more phrases after each character: up to 60 instead of 20, so words such as 亞裔 and
   西醫 now appear in the list.
 - Added 我的聯想詞, a plain text file of your own 聯想 phrases, one per line. Your phrases come first
-  in the 聯想 list, and with 只用我的詞語 on, KeyKey offers only your phrases. The file lives at
+  in the 聯想 list (a built-in phrase you pick often can still move above them while candidates
+  learn). With 只用我的詞語 on, KeyKey offers only your phrases, or the built-in list when the file
+  has none. The file lives at
   ~/Library/Application Support/YahooKeyKey2/我的聯想詞.txt. Open it, show it in Finder or reload it
   from 設定… ▸ 一般, under 聯想字詞 (#188).
 - Added an optional setting, 以 Caps Lock（中／英）鍵切換中英文, under 設定… ▸ 一般 ▸ 輸入. With it

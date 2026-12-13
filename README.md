@@ -125,9 +125,11 @@ rm -rf ~/Library/HTTPStorages/com.dragonapp.inputmethod.yahoo-keykey
 - **Associated words (聯想字詞)** — after you commit a character, KeyKey suggests the words that
   usually follow, pickable with `1–9` or `Shift + 1–9`.
 - **我的聯想詞** — your own 聯想 phrases, one per line, in
-  `~/Library/Application Support/YahooKeyKey2/我的聯想詞.txt`. They come first in the 聯想 list;
-  turn on **只用我的詞語** to see only them. Open, show in Finder or reload the file from
-  **設定… ▸ 一般**, under 聯想字詞. Backup and restore doesn't include the file.
+  `~/Library/Application Support/YahooKeyKey2/我的聯想詞.txt`. They come first in the 聯想 list,
+  though a built-in phrase you pick often can move above them while candidates learn. Turn on
+  **只用我的詞語** to see only them; with no phrases in the file, KeyKey uses the built-in list.
+  Open, show in Finder or reload the file from **設定… ▸ 一般**, under 聯想字詞. Backup and restore
+  doesn't include the file.
 - **繁 → 簡 and full-width punctuation** — toggle both straight from the input menu.
 - **Candidate window that follows your cursor** — never clipped off-screen, paged with the arrow
   keys, Space or Page Up / Page Down, at whatever size you set.
