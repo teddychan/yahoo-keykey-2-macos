@@ -71,7 +71,6 @@
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "入力ソースから Yahoo! KeyKey 2 の入力方式を無効にする";
-"keykey.uninstall.item.learningAndSettings" = "学習データと環境設定を削除する";
 "keykey.uninstall.item.trash" = "Yahoo! KeyKey 2 をゴミ箱に入れる";
 
 "keykey.backup.restoreConfirmation" = "現在の設定をこのバックアップで置き換えますか？復元した設定はすぐに適用されます。";

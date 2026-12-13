@@ -45,11 +45,7 @@ enum Preferences {
         static let shiftSpaceFullWidthSpaceEnabled = "shiftSpaceFullWidthSpaceEnabled"
         static let capsLockSwitchEnabled = "capsLockSwitchEnabled"
         static let quickEnglishEnabled = "quickEnglishEnabled"
-        #if KEYKEY_USER_PHRASES
-        // Longer than 15 bytes on purpose: tools/build-app.sh looks for it in the release binary,
-        // and a shorter literal is packed into the instructions where `strings` can't see it.
         static let userPhrasesOnlyEnabled = "userPhrasesOnlyEnabled"
-        #endif
     }
 
     static let minFontSize: CGFloat = 14
@@ -78,10 +74,9 @@ enum Preferences {
             // QuickEnglish).
             Key.capsLockSwitchEnabled: false,
             Key.quickEnglishEnabled: true,
+            // 只用我的詞語 (issue #188) is opt-in.
+            Key.userPhrasesOnlyEnabled: false,
         ])
-        #if KEYKEY_USER_PHRASES
-        UserDefaults.standard.register(defaults: [Key.userPhrasesOnlyEnabled: false])
-        #endif
     }
 
     static var candidateFontSize: CGFloat {
@@ -216,15 +211,13 @@ enum Preferences {
         set { UserDefaults.standard.set(newValue, forKey: Key.quickEnglishEnabled) }
     }
 
-    #if KEYKEY_USER_PHRASES
-    // 只用我的詞語 (issue #188, Debug builds only): the 聯想 list offers only the phrases in the
+    // 只用我的詞語 (issue #188): the 聯想 list offers only the phrases in the
     // user's file, or the built-in list when the file has none. Off by default. Read on every
     // commit, so a change applies to the next 聯想 list.
     static var userPhrasesOnlyEnabled: Bool {
         get { UserDefaults.standard.bool(forKey: Key.userPhrasesOnlyEnabled) }
         set { UserDefaults.standard.set(newValue, forKey: Key.userPhrasesOnlyEnabled) }
     }
-    #endif
 }
 
 extension Notification.Name {
@@ -234,9 +227,7 @@ extension Notification.Name {
     // rebuilt in SharedResources for it — the ㄅ半 table is the same whichever keyboard types it,
     // so only the live engines need swapping (see InputController.rebuildActiveEngine).
     static let zhuyinLayoutChanged = Notification.Name("YahooKeyKeyZhuyinLayoutChanged")
-    #if KEYKEY_USER_PHRASES
     // Posted after the input menu flips 聯想字詞, so an open Settings window greys the 我的聯想詞
-    // rows out (or back in). Debug builds only, with the rows it serves.
+    // rows out (or back in).
     static let associatedPhrasesToggled = Notification.Name("YahooKeyKeyAssociatedPhrasesToggled")
-    #endif
 }

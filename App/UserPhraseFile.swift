@@ -1,4 +1,3 @@
-#if KEYKEY_USER_PHRASES
 import Foundation
 import Observation
 import KeyKeyEngine
@@ -6,24 +5,30 @@ import KeyKeyEngine
 // My own 聯想 phrases (issue #188): a plain text file in KeyKey's own support folder whose
 // phrases come before the built-in ones in the 聯想 list, or replace them with 只用我的詞語.
 //
-// DEBUG BUILDS ONLY until the owner has tested it by hand after the team signs off. The whole
-// file is behind KEYKEY_USER_PHRASES, which Package.swift defines for the debug configuration
-// only, and tools/build-app.sh (the release build) never defines. build-app.sh then refuses a
-// binary that contains `compiledInMarker`, and build-debug.sh refuses one that lacks it.
-//
-// The parser and the merge are in KeyKeyEngine (UserPhraseList, AssociatedPhrases.merging),
-// unflagged: pure functions that nothing in a release build calls. What is here finds the file,
-// reads it, keeps the merged table SharedResources hands out, and feeds the Settings rows.
+// In every build since item 772 (Debug only before, until the owner tested it by hand). The
+// parser and the merge are in KeyKeyEngine (UserPhraseList, AssociatedPhrases.merging): pure
+// functions. What is here finds the file, reads it, keeps the merged table SharedResources hands
+// out, and feeds the Settings rows.
 enum UserPhraseFile {
-    /// Kept in the binary by the load log line. Both build scripts read this exact string; the
-    /// unit test in UserPhraseFileTests keeps them in step.
-    static let compiledInMarker = "KEYKEY_USER_PHRASES_COMPILED_IN"
-
     static let fileName = "我的聯想詞.txt"
 
-    /// The built-in 聯想 list keeps this many phrases per character instead of the release
-    /// build's 20, so 亞裔 (rank 27) and 西醫 (rank 28) can be reached at all.
+    /// The built-in 聯想 list keeps this many phrases per character in every build, with or
+    /// without a phrase file, instead of the engine's default 20, so 亞裔 (rank 27) and 西醫
+    /// (rank 28) can be reached at all.
     static let builtInPhrasesPerCharacter = 60
+
+    /// The built-in 聯想 list from data.txt's lines, at `builtInPhrasesPerCharacter`.
+    static func builtInAssociations(lines: [Substring]) -> AssociatedPhrases {
+        AssociatedPhrases(lines: lines, maxPerCharacter: builtInPhrasesPerCharacter)
+    }
+
+    /// KeyKey's own support folder: the release IME's is
+    /// ~/Library/Application Support/YahooKeyKey2, and a Debug build gets its own (the reasoning
+    /// is on CandidateUsageStore.supportDirectory(named:)), so it never reads or writes a release
+    /// user's phrase file or learning files. SharedResources.supportDirectory is this.
+    static func supportDirectory(isDebugBuild: Bool) -> URL {
+        CandidateUsageStore.supportDirectory(named: isDebugBuild ? "YahooKeyKey2 Debug" : "YahooKeyKey2")
+    }
 
     /// What 開啟檔案 writes when there is no file yet. Every line is a comment.
     static let template = """
@@ -37,8 +42,8 @@ enum UserPhraseFile {
 
     """
 
-    /// The file in `directory`, which is SharedResources.supportDirectory in the app: a Debug
-    /// build's own folder, so it never reads or writes a release user's file.
+    /// The file in `directory`, which is SharedResources.supportDirectory in the app (see
+    /// `supportDirectory(isDebugBuild:)`).
     static func url(in directory: URL) -> URL {
         directory.appendingPathComponent(fileName, isDirectory: false)
     }
@@ -216,11 +221,10 @@ final class UserPhraseStore: @unchecked Sendable {
     private static func log(_ reading: UserPhraseReading) {
         switch reading.outcome {
         case .read(let list):
-            NSLog("YahooKeyKey: %@ user phrases: %ld read, %ld lines skipped%@", UserPhraseFile.compiledInMarker,
+            NSLog("YahooKeyKey: user phrases: %ld read, %ld lines skipped%@",
                   list.phrases.count, list.skippedLines.count, list.wasCutShort ? ", cut short" : "")
         default:
-            NSLog("YahooKeyKey: %@ user phrases: none (%@)", UserPhraseFile.compiledInMarker,
-                  String(describing: reading.outcome))
+            NSLog("YahooKeyKey: user phrases: none (%@)", String(describing: reading.outcome))
         }
     }
 }
@@ -261,4 +265,3 @@ final class UserPhrasesModel {
         return store.fileURL
     }
 }
-#endif

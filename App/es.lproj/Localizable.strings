@@ -71,7 +71,6 @@
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "Desactivar los métodos de entrada de Yahoo! KeyKey 2 en Fuentes de entrada";
-"keykey.uninstall.item.learningAndSettings" = "Eliminar los datos de aprendizaje y las preferencias";
 "keykey.uninstall.item.trash" = "Mover Yahoo! KeyKey 2 a la Papelera";
 
 "keykey.backup.restoreConfirmation" = "¿Quieres sustituir los ajustes actuales por esta copia de seguridad? Los ajustes restaurados se aplican de inmediato.";

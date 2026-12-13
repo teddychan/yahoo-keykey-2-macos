@@ -3,14 +3,9 @@ import Observation
 import KeyKeyEngine
 @testable import KeyKeyApp
 
-// My own 聯想 phrases (issue #188), the Debug-only App side: the file, its status line, the
-// store SharedResources reads from on each commit, and the Settings model. Every file lives in a
-// temporary folder, never in the real Library.
-//
-// Behind the flag like the code it tests, so a release-configuration build of this package still
-// compiles. PreferencesTests.testTheUserPhraseFlagIsOnInDebugTestBuilds fails if the flag goes
-// missing from a debug build, so these tests can't vanish without notice.
-#if KEYKEY_USER_PHRASES
+// My own 聯想 phrases (issue #188), the App side: the file, its status line, the store
+// SharedResources reads from on each commit, and the Settings model. Every file the tests write
+// lives in a temporary folder, never in the real Library.
 final class UserPhraseFileTests: XCTestCase {
     private var folder: URL!
 
@@ -350,53 +345,37 @@ final class UserPhraseFileTests: XCTestCase {
                        "刪除使用者學習資料、偏好設定與我的聯想詞")
     }
 
-    // MARK: the Debug-only parts
+    // MARK: what every build ships (Debug and release alike since item 772)
 
-    func testTheBuiltInListKeepsSixtyPerCharacterWithTheFlagOn() {
+    // Issue #188: the built-in 聯想 list keeps 60 phrases per character in every build, with or
+    // without a phrase file, so 亞裔 and 西醫 (ranks 27 and 28 under 亞 and 西) can be reached.
+    func testTheBuiltInListKeepsSixtyPerCharacterInEveryBuild() {
         XCTAssertEqual(UserPhraseFile.builtInPhrasesPerCharacter, 60)
+        func phrase(_ index: Int) -> String {
+            "甲" + String(Character(UnicodeScalar(0x4E00 + index)!))
+        }
+        let lines = (0..<70).map { index in
+            Substring("ㄐㄧㄚˇ-x \(phrase(index)) -\(Double(index) + 1.0)")
+        }
+        let list = UserPhraseFile.builtInAssociations(lines: lines).associations(for: "甲")
+        XCTAssertEqual(list.count, 60)
+        // The best-scored ones are kept: the first line's phrase is in, the 61st line's is not.
+        XCTAssertTrue(list.contains(phrase(0)))
+        XCTAssertFalse(list.contains(phrase(60)))
     }
 
-    // build-app.sh refuses a release binary that contains the marker or the preference key, and
-    // build-debug.sh refuses a Debug binary without the marker. Both read the names from these
-    // lines, so a rename here that missed a script would quietly disarm the check.
-    func testTheBuildScriptsCheckForTheMarkerAndPreferenceKeyTheAppUses() throws {
-        func script(_ name: String) throws -> String {
-            var dir = URL(fileURLWithPath: #filePath)
-            for _ in 0..<8 {
-                dir = dir.deletingLastPathComponent()
-                let url = dir.appendingPathComponent("tools/\(name)")
-                if let text = try? String(contentsOf: url, encoding: .utf8) { return text }
-            }
-            throw XCTSkip("tools/\(name) not present above this package")
-        }
-        func value(_ variable: String, in text: String) -> String? {
-            let prefix = "\(variable)=\""
-            return text.split(separator: "\n").lazy
-                .first { $0.hasPrefix(prefix) && $0.hasSuffix("\"") }
-                .map { String($0.dropFirst(prefix.count).dropLast()) }
-        }
-        let release = try script("build-app.sh")
-        let debug = try script("build-debug.sh")
-        XCTAssertEqual(value("USER_PHRASES_MARKER", in: release), UserPhraseFile.compiledInMarker)
-        XCTAssertEqual(value("USER_PHRASES_MARKER", in: debug), UserPhraseFile.compiledInMarker)
-
-        // The preference key, checked through the accessor rather than a copy of the name.
-        let key = try XCTUnwrap(value("USER_PHRASES_PREFERENCE_KEY", in: release))
-        let defaults = UserDefaults.standard
-        defer { defaults.removeObject(forKey: key) }
-        Preferences.userPhrasesOnlyEnabled = true
-        XCTAssertTrue(defaults.bool(forKey: key))
-        Preferences.userPhrasesOnlyEnabled = false
-        XCTAssertNotNil(defaults.object(forKey: key))
-        XCTAssertFalse(defaults.bool(forKey: key))
-
-        XCTAssertEqual(value("USER_PHRASES_STRING_KEY", in: release), "keykey.general.userPhrases")
-        // Longer than 15 bytes, so Swift stores each as a string in the binary rather than packing
-        // it into the instructions, where `strings` could never find it and the check would be
-        // empty.
-        for name in [UserPhraseFile.compiledInMarker, key, "keykey.general.userPhrases"] {
-            XCTAssertGreaterThan(name.utf8.count, 15, name)
-        }
+    // The release IME reads the file from its own support folder, the one its learning files and
+    // the Uninstall pane use; a Debug build reads its own, so testing never touches a user's file.
+    func testTheReleaseBuildReadsTheFileFromItsOwnSupportFolder() throws {
+        let applicationSupport = try XCTUnwrap(FileManager.default
+            .urls(for: .applicationSupportDirectory, in: .userDomainMask).first)
+        XCTAssertEqual(UserPhraseFile.supportDirectory(isDebugBuild: false),
+                       applicationSupport.appendingPathComponent("YahooKeyKey2"))
+        XCTAssertEqual(UserPhraseFile.supportDirectory(isDebugBuild: true),
+                       applicationSupport.appendingPathComponent("YahooKeyKey2 Debug"))
+        let release = UserPhraseFile.url(in: UserPhraseFile.supportDirectory(isDebugBuild: false))
+        XCTAssertTrue(release.path.hasSuffix("/Library/Application Support/YahooKeyKey2/我的聯想詞.txt"),
+                      release.path)
     }
 }
 
@@ -404,4 +383,3 @@ private final class UnsafeSendableBox<Value>: @unchecked Sendable {
     var value: Value
     init(_ value: Value) { self.value = value }
 }
-#endif

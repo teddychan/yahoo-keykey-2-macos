@@ -44,10 +44,6 @@ let package = Package(
                 "SettingsModel.swift", "GeneralPane.swift", "AboutConfig.swift", "WhatsNewConfig.swift",
                 "AppMenuController.swift", "SystemInstall.swift", "UserPhraseFile.swift",
             ],
-            // My own 聯想 phrases (issue #188) is in Debug builds only until the owner has tested it
-            // by hand. tools/build-app.sh passes no -D, so the release build compiles it out, and
-            // checks its binary for the marker to prove it (see App/UserPhraseFile.swift).
-            swiftSettings: [.define("KEYKEY_USER_PHRASES", .when(configuration: .debug))],
             linkerSettings: [
                 .linkedFramework("InputMethodKit"),
                 .linkedFramework("Cocoa"),

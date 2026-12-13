@@ -13,28 +13,23 @@ final class SharedResources {
     // Where KeyKey's own on-disk data lives: the per-list adaptive-ordering store used by
     // 倉頡/速成/聯想, and the per-character store 拼音 still ranks by. A local debug build gets its OWN directory
     // rather than sharing the installed IME's — the reasoning is on
-    // CandidateUsageStore.supportDirectory(named:). The Uninstall pane removes this exact URL,
-    // which is what sweeps up BOTH learning files, so the directory must be named in one place
-    // (AppMenuController.uninstallConfig reads it here).
-    static let supportDirectory = CandidateUsageStore.supportDirectory(
-        named: DragonAbout.isDebugBuild() ? "YahooKeyKey2 Debug" : "YahooKeyKey2"
-    )
+    // CandidateUsageStore.supportDirectory(named:). It also holds 我的聯想詞.txt (issue #188). The
+    // Uninstall pane removes this exact URL, which is what sweeps up BOTH learning files and the
+    // phrase file, so the directory must be named in one place (AppMenuController.uninstallConfig
+    // reads it here; UserPhraseFile.supportDirectory(isDebugBuild:) names it).
+    static let supportDirectory = UserPhraseFile.supportDirectory(isDebugBuild: DragonAbout.isDebugBuild())
 
     // Single-character LM ranking (higher = more common) the 倉頡/速成 engines sort by, in both
     // 倉頡版本: wildcard and completion lists always, and an exact code's list in 五代. Computed once.
     let characterRank: [Character: Double]
     // The 聯想 table. InputController reads it here on every commit rather than keeping a copy, so
     // a reload of the user's phrase file reaches controllers that are already open.
-    #if KEYKEY_USER_PHRASES
-    // Debug builds only (issue #188): the built-in list merged with the user's phrase file, or
-    // only the user's phrases with 只用我的詞語. Both tables are kept, so the setting needs no rebuild.
+    // Issue #188: the built-in list merged with the user's phrase file, or only the user's
+    // phrases with 只用我的詞語. Both tables are kept, so the setting needs no rebuild.
     let userPhrases: UserPhraseStore
     var associatedPhrases: AssociatedPhrases {
         userPhrases.associations(onlyMine: Preferences.userPhrasesOnlyEnabled)
     }
-    #else
-    let associatedPhrases: AssociatedPhrases
-    #endif
     let hanConvertFilter: HanConvertFilter
     // One shared adaptive-ordering store across all controllers: per-candidate-list commit counts,
     // used by 倉頡/速成 and 聯想字詞.
@@ -111,25 +106,16 @@ final class SharedResources {
             // LM: nothing at runtime needs the whole model, and streaming avoids the transient
             // ~55–80 MB table (lower launch peak memory + faster startup).
             characterRank = LanguageModel.characterScores(fromLines: lines)
-            #if KEYKEY_USER_PHRASES
-            builtInAssociations = AssociatedPhrases(
-                lines: lines, maxPerCharacter: UserPhraseFile.builtInPhrasesPerCharacter)
-            #else
-            builtInAssociations = AssociatedPhrases(lines: lines)
-            #endif
+            builtInAssociations = UserPhraseFile.builtInAssociations(lines: lines)
         } else {
             NSLog("YahooKeyKey: data.txt missing; running with empty character ranking")
             characterRank = [:]
             NSLog("YahooKeyKey: data.txt missing; running with empty associated phrases")
             builtInAssociations = AssociatedPhrases(text: "")
         }
-        #if KEYKEY_USER_PHRASES
         // Reads the phrase file now, on the prewarm thread, never on a key press.
         userPhrases = UserPhraseStore(builtIn: builtInAssociations,
                                       fileURL: UserPhraseFile.url(in: Self.supportDirectory))
-        #else
-        associatedPhrases = builtInAssociations
-        #endif
 
         // Placeholder empties satisfy Swift's two-phase init; the real table for the
         // selected version is loaded by loadCangjieTables() at the end of init (once every

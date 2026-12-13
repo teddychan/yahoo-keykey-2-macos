@@ -191,7 +191,7 @@ final class RealAdaptiveOrderingTests: XCTestCase {
     }
 
     // Issue #188: the phrases the reporter wanted, against the real model. At today's 20 per
-    // character 亞裔 (rank 27) and 西醫 (rank 28) are cut at load; the Debug-only limit of 60 keeps
+    // character 亞裔 (rank 27) and 西醫 (rank 28) are cut at load; the app's limit of 60 keeps
     // them. 意大利 is not in the model at all (Taiwan writes 義大利), so only a user file brings it.
     func testRealSixtyPerCharacterReachesTheReportersPhrases() throws {
         guard let dataURL = url("Resources/data.txt") else {

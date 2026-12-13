@@ -25,17 +25,11 @@ let package = Package(
             // Complete data-race checking, WARNINGS only under the Swift 5 language mode below
             // (see KeyKeyEngine/Package.swift). It covers the symlinked App/ sources too, which
             // is the only compile-time concurrency checking any App/ file gets. Keep it clean.
-            // KEYKEY_USER_PHRASES: the Debug-only 聯想 phrase file (issue #188), on here so its tests
-            // run; the root Package.swift says why it is Debug-only.
-            swiftSettings: [
-                .enableUpcomingFeature("StrictConcurrency"),
-                .define("KEYKEY_USER_PHRASES", .when(configuration: .debug)),
-            ]
+            swiftSettings: [.enableUpcomingFeature("StrictConcurrency")]
         ),
         .testTarget(
             name: "KeyKeyAppTests",
-            dependencies: ["KeyKeyApp"],
-            swiftSettings: [.define("KEYKEY_USER_PHRASES", .when(configuration: .debug))]
+            dependencies: ["KeyKeyApp"]
         ),
     ],
     swiftLanguageModes: [.v5]

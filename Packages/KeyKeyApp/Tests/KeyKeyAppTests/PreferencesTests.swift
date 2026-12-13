@@ -144,17 +144,7 @@ final class PreferencesTests: XCTestCase {
         XCTAssertFalse(Preferences.shiftSpaceFullWidthSpaceEnabled)
     }
 
-    // Package.swift defines KEYKEY_USER_PHRASES for the debug configuration, and every test of the
-    // Debug-only phrase file sits behind it. This fails if the define goes missing, rather than
-    // letting those tests drop out of the run without a word.
-    func testTheUserPhraseFlagIsOnInDebugTestBuilds() {
-        #if DEBUG && !KEYKEY_USER_PHRASES
-        XCTFail("KEYKEY_USER_PHRASES is not defined in a debug build of Packages/KeyKeyApp")
-        #endif
-    }
-
-    #if KEYKEY_USER_PHRASES
-    // 只用我的詞語 (issue #188, Debug builds only): registered off, and round-trips.
+    // 只用我的詞語 (issue #188): registered off in every build, and round-trips.
     func testUserPhrasesOnlyIsRegisteredOffAndRoundTrips() {
         defaults.removeObject(forKey: "userPhrasesOnlyEnabled")
         defer { defaults.removeObject(forKey: "userPhrasesOnlyEnabled") }
@@ -167,7 +157,6 @@ final class PreferencesTests: XCTestCase {
         Preferences.userPhrasesOnlyEnabled = false
         XCTAssertFalse(Preferences.userPhrasesOnlyEnabled)
     }
-    #endif
 
     // Issues #203, #205: the Caps Lock switch is OFF by default, so an existing install keeps Caps
     // Lock as a capitals key until the user opts in; 臨時英數 is ON, as it always was. The

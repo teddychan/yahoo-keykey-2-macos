@@ -2,17 +2,20 @@
 
 **Date:** 2026-12-12
 **Issue:** [#188](https://github.com/teddychan/yahoo-keykey-2-macos/issues/188) (let users add or replace 聯想 phrases)
-**Status:** Signed off 2026-12-12 by product and design, with the changes below. Built in Debug builds only;
-the owner tests it by hand after the team signs off the build.
-**Release:** built and tested in Debug builds only. It stays out of every release build until the owner has
-tested it by hand after the team signs off. A feature flag keeps it out (see "Keeping it out of releases").
+**Status:** Signed off 2026-12-12 by product and design, with the changes below. Built and tested in Debug
+builds first; the owner tested the Debug build by hand ("All worked", "Yes, ship it") and product signed off
+the release exactly as built, with no wording changes, on 2026-12-13 (item 772).
+**Release:** in every build since 2026-12-13. The `KEYKEY_USER_PHRASES` flag and the build scripts' release
+checks are gone (see "Shipping it"), so the release build carries the file, the 我的聯想詞 row, 只用我的詞語
+and the 60-per-character built-in list. It ships in the first release cut from `main` after that PR merges.
 
 ## Sign-off changes (these override the draft below)
 
 Product:
 
 - The 60-per-character built-in limit applies only where `KEYKEY_USER_PHRASES` is defined. Release builds keep
-  20 until the owner's OK.
+  20 until the owner's OK. (2026-12-13: product signed off 60 for every user, with or without a file, and the
+  flag is gone.)
 - Learning: an often-picked built-in phrase may rise above the user's unpicked phrases. With learning off, the
   user's phrases stay on top in file order.
 - Reload at launch, from 重新載入, and when the 一般 pane opens after the file changed. No file watcher.
@@ -80,11 +83,11 @@ skipped as comments).
 
 | Build | Path |
 | --- | --- |
-| Release | `~/Library/Application Support/YahooKeyKey2/聯想詞.txt` |
-| Debug | `~/Library/Application Support/YahooKeyKey2 Debug/聯想詞.txt` |
+| Release | `~/Library/Application Support/YahooKeyKey2/我的聯想詞.txt` |
+| Debug | `~/Library/Application Support/YahooKeyKey2 Debug/我的聯想詞.txt` |
 
-The folder is `SharedResources.supportDirectory`, which already picks `YahooKeyKey2 Debug` in a Debug build
-(`DragonAbout.isDebugBuild()`). The phrase file's URL is built from that one constant and never typed anywhere
+The folder is `SharedResources.supportDirectory` (`UserPhraseFile.supportDirectory(isDebugBuild:)`), which
+picks `YahooKeyKey2 Debug` in a Debug build (`DragonAbout.isDebugBuild()`). The phrase file's URL is built from that one constant and never typed anywhere
 else, so a Debug build can't read or write a release user's file. A unit test pins it (see Tests).
 
 The same folder already holds the learning files (`candidate-usage.json`, `user-frequency.json`). The 2 new
@@ -185,8 +188,8 @@ character's list, as today, so they carry across a reload and across switching m
 - **User's phrases:** never capped per character (see Size limits).
 - Dropping the cap entirely is not recommended: 西 alone has 313 phrases, 35 pages that nobody pages through, and
   memory would grow about 8×.
-- The limit becomes a parameter: `AssociatedPhrases(lines:maxPerCharacter:)`, default 20. Only the flagged
-  App code passes 60, so a release build keeps 20 until the flag is switched on (see below).
+- The limit becomes a parameter: `AssociatedPhrases(lines:maxPerCharacter:)`, default 20. The App passes 60
+  (`UserPhraseFile.builtInAssociations(lines:)`) in every build since 2026-12-13.
 
 ### Settings that already exist
 
@@ -197,7 +200,7 @@ character's list, as today, so they carry across a reload and across switching m
 | 聯想選字鍵 (1–9 or Shift + 1–9) | Unchanged. |
 | 輸出簡體字 | Converts the inserted continuation, as today. |
 | 備份與還原 | Backs up the two new settings (they are in the defaults domain) but not the file. The hint says so. |
-| 解除安裝 | Already deletes the whole support folder, so it deletes `聯想詞.txt` too. With the flag on, the checklist line changes from "刪除使用者學習資料與偏好設定" to "刪除使用者學習資料、偏好設定與我的聯想詞". |
+| 解除安裝 | Already deletes the whole support folder, so it deletes `我的聯想詞.txt` too. The checklist line changes from "刪除使用者學習資料與偏好設定" to "刪除使用者學習資料、偏好設定與我的聯想詞". |
 
 ## Reloading
 
@@ -297,7 +300,20 @@ Plus `keykey.uninstall.item.learningSettingsAndPhrases` for the uninstall checkl
 `Localizable.strings` while the flag is off. Unused strings are invisible, and keeping them there lets the
 existing 8-locale test cover them.
 
-## Keeping it out of releases
+## Shipping it (2026-12-13, item 772)
+
+The owner tested the Debug build by hand and product signed off the release as built. One PR then:
+
+- removed `KEYKEY_USER_PHRASES`: its define in both `Package.swift` files and every `#if` in `App/` and the
+  tests, so Debug and release compile the same code;
+- removed the release check from `tools/build-app.sh` and its positive control from `tools/build-debug.sh`, with
+  nothing in their place: with no flag there is no build that could leave the feature out, so the marker
+  (`compiledInMarker`) and the unit test that tied it to the scripts went too;
+- dropped the old uninstall line 刪除使用者學習資料與偏好設定, which nothing uses any more.
+
+The section below is how the feature was kept out of releases until then, kept as history.
+
+## Keeping it out of releases (until 2026-12-13)
 
 ### Recommendation: a compile-time flag, not a long-lived branch
 

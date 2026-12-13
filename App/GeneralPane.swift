@@ -41,13 +41,11 @@ private struct GeneralPaneView: View {
                 Toggle(L("keykey.general.capsLockSwitch"), isOn: $model.capsLockSwitch)
                     .dragonAnnotation(LocalizedStringKey(L("keykey.general.capsLockSwitchHint")))
                 Toggle(L("keykey.general.associatedPhrases"), isOn: $model.associatedPhrases)
-                #if KEYKEY_USER_PHRASES
-                // My own 聯想 phrases (issue #188), Debug builds only. Disabled while 聯想字詞 is off.
+                // My own 聯想 phrases (issue #188). Disabled while 聯想字詞 is off.
                 UserPhrasesRow(model: userPhrases, onlyMine: model.userPhrasesOnly)
                     .disabled(!model.associatedPhrases)
                 Toggle(L("keykey.general.userPhrasesOnly"), isOn: $model.userPhrasesOnly)
                     .disabled(!model.associatedPhrases)
-                #endif
                 Toggle(L("keykey.general.associationContinuationOnly"), isOn: $model.associationContinuationOnly)
                     .dragonAnnotation(LocalizedStringKey(L("keykey.general.associationContinuationOnlyHint")))
                 Picker(L("keykey.general.associationTrigger"), selection: $model.associationTrigger) {
@@ -132,12 +130,9 @@ private struct GeneralPaneView: View {
     // would lose the result of an install still waiting on its password prompt.
     private var installation: InstallationModel { .shared }
 
-    #if KEYKEY_USER_PHRASES
     private var userPhrases: UserPhrasesModel { .shared }
-    #endif
 }
 
-#if KEYKEY_USER_PHRASES
 extension UserPhrasesModel {
     // Shared, like InstallationModel, so a pane rebuilt for a language change keeps its reading.
     static let shared = UserPhrasesModel(store: SharedResources.shared.userPhrases)
@@ -190,7 +185,6 @@ private struct UserPhrasesRow: View {
         }
     }
 }
-#endif
 
 // The 安裝 section: where this copy is installed, and the one-shot move to /Library/Input Methods
 // that keeps KeyKey usable while another app holds secure input (see SystemInstall).

@@ -98,7 +98,7 @@ update asks for an administrator password.
    anything and tells you the same.
 3. **Log out and back in.**
 
-The **解除安裝** pane also clears your settings, learning data and cache. If you deleted the app
+The **解除安裝** pane also clears your settings, learning data, 我的聯想詞 file and cache. If you deleted the app
 by hand — which is the only way for a copy installed for all users — and want those gone too:
 
 ```sh
@@ -124,6 +124,10 @@ rm -rf ~/Library/HTTPStorages/com.dragonapp.inputmethod.yahoo-keykey
   input methods and 聯想字詞 alike.
 - **Associated words (聯想字詞)** — after you commit a character, KeyKey suggests the words that
   usually follow, pickable with `1–9` or `Shift + 1–9`.
+- **我的聯想詞** — your own 聯想 phrases, one per line, in
+  `~/Library/Application Support/YahooKeyKey2/我的聯想詞.txt`. They come first in the 聯想 list;
+  turn on **只用我的詞語** to see only them. Open, show in Finder or reload the file from
+  **設定… ▸ 一般**, under 聯想字詞. Backup and restore doesn't include the file.
 - **繁 → 簡 and full-width punctuation** — toggle both straight from the input menu.
 - **Candidate window that follows your cursor** — never clipped off-screen, paged with the arrow
   keys, Space or Page Up / Page Down, at whatever size you set.
