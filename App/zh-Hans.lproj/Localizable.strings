@@ -73,7 +73,6 @@
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "从输入源中停用 Yahoo! KeyKey 2 的输入方式";
-"keykey.uninstall.item.learningAndSettings" = "删除用户学习数据与偏好设置";
 "keykey.uninstall.item.trash" = "将 Yahoo! KeyKey 2 移到废纸篓";
 
 "keykey.backup.restoreConfirmation" = "要用此备份替换当前设置吗？恢复的设置会立即应用。";

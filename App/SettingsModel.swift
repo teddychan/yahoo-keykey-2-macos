@@ -74,11 +74,9 @@ final class SettingsModel {
         }
         set {
             Preferences.associatedPhrasesEnabled = newValue
-            #if KEYKEY_USER_PHRASES
             // The 我的聯想詞 rows are disabled from this value, outside its own Toggle, so they need
             // to hear the change.
             preferencesRevision &+= 1
-            #endif
         }
     }
 
@@ -155,8 +153,7 @@ final class SettingsModel {
         set { Preferences.adaptiveCandidateOrderEnabled = newValue }
     }
 
-    #if KEYKEY_USER_PHRASES
-    // 只用我的詞語 (issue #188, Debug builds only). A plain toggle: SharedResources keeps both
+    // 只用我的詞語 (issue #188). A plain toggle: SharedResources keeps both
     // tables and reads Preferences on every commit, so nothing is rebuilt here.
     var userPhrasesOnly: Bool {
         get {
@@ -169,7 +166,6 @@ final class SettingsModel {
             preferencesRevision &+= 1
         }
     }
-    #endif
 
     // Candidate text size. Like `cangjieVersion` below, this is a STORED, observation-tracked
     // property (seeded from Preferences at init) — NOT a computed forwarder. An @Observable
@@ -226,22 +222,18 @@ final class SettingsModel {
 
     @ObservationIgnored private let onCangjieVersionChange: () -> Void
 
-    #if KEYKEY_USER_PHRASES
     // Never removed, like zhuyinLayoutObserver: the input menu's 聯想字詞 writes Preferences
     // directly, and the 我的聯想詞 rows are disabled from that value.
     @ObservationIgnored private var associatedPhrasesObserver: NSObjectProtocol?
-    #endif
 
     init(onCangjieVersionChange: @escaping () -> Void) {
         self.onCangjieVersionChange = onCangjieVersionChange
-        #if KEYKEY_USER_PHRASES
         associatedPhrasesObserver = NotificationCenter.default.addObserver(
             forName: .associatedPhrasesToggled, object: nil, queue: .main
         ) { [weak self] _ in
             guard let self else { return }
             MainActor.assumeIsolated { self.preferencesRevision &+= 1 }
         }
-        #endif
         zhuyinLayoutObserver = NotificationCenter.default.addObserver(
             forName: .zhuyinLayoutChanged, object: nil, queue: .main
         ) { [weak self] _ in

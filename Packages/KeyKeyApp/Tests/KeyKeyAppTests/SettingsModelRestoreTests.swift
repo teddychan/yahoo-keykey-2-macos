@@ -95,9 +95,7 @@ final class SettingsModelRestoreTests: XCTestCase {
             (\.completions, "completionsEnabled", true),
             (\.adaptiveCandidateOrder, "adaptiveCandidateOrderEnabled", false),
         ]
-        #if KEYKEY_USER_PHRASES
         bindings.append((\.userPhrasesOnly, "userPhrasesOnlyEnabled", true))
-        #endif
         let invalidations = bindings.map { binding in
             let invalidation = expectation(description: "restored binding " + binding.1)
             withObservationTracking {
@@ -123,7 +121,6 @@ final class SettingsModelRestoreTests: XCTestCase {
         XCTAssertEqual(defaults.persistentDomain(forName: domain)! as NSDictionary, restored as NSDictionary)
     }
 
-    #if KEYKEY_USER_PHRASES
     // The 我的聯想詞 rows are disabled while 聯想字詞 is off, and their status adds a sentence when
     // 只用我的詞語 is on with nothing read. Both read these toggles from outside the Toggle, so
     // setting one must invalidate the views that read it, not only the switch itself.
@@ -166,7 +163,6 @@ final class SettingsModelRestoreTests: XCTestCase {
         await fulfillment(of: [invalidation], timeout: 1)
         XCTAssertFalse(model.associatedPhrases)
     }
-    #endif
 
     @MainActor
     func testInputMenuSmartSelectionChangeInvalidatesTheSettingsBinding() async {

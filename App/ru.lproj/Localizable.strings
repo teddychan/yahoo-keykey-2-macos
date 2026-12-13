@@ -73,7 +73,6 @@
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "Отключить методы ввода Yahoo! KeyKey 2 в источниках ввода";
-"keykey.uninstall.item.learningAndSettings" = "Удалить данные обучения и настройки";
 "keykey.uninstall.item.trash" = "Переместить Yahoo! KeyKey 2 в Корзину";
 
 "keykey.backup.restoreConfirmation" = "Заменить текущие настройки этой резервной копией? Восстановленные настройки применятся сразу.";

@@ -73,7 +73,6 @@
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "Disable Yahoo! KeyKey 2's input methods from Input Sources";
-"keykey.uninstall.item.learningAndSettings" = "Delete user-learning data and preferences";
 "keykey.uninstall.item.trash" = "Move Yahoo! KeyKey 2 to the Trash";
 
 "keykey.backup.restoreConfirmation" = "Replace your current settings with this backup? The restored settings apply immediately.";
