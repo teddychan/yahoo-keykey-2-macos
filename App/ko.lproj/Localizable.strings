@@ -66,10 +66,9 @@
 "keykey.general.installSignatureUnreadable" = "Yahoo! KeyKey 2가 자신의 서명을 확인할 수 없습니다. 최신 릴리스로 다시 설치한 다음 다시 시도하십시오.";
 
 /* What's New pane */
-"app.whatsNew.summary" = "Caps Lock으로 중국어와 영어를 전환할 수 있고, 臨時英數에 별도 설정이 생겼습니다.";
-"app.whatsNew.added1" = "설정에서 'Caps Lock(中/英) 키로 중국어와 영어 전환'을 켜면 Caps Lock 표시등이 켜져 있을 때 영어를 입력하고, 끄면 중국어로 돌아갑니다. 대문자는 Shift를 누른 채 입력합니다. 기본값은 꺼짐입니다.";
-"app.whatsNew.added2" = "臨時英數에 별도 설정 'Shift + 문자로 영문 소문자 입력(臨時英數)'이 생겼습니다. 기본값은 켜짐이라 동작은 그대로입니다. 끄면 Shift + 문자는 다른 앱과 같이 대문자를 입력합니다.";
-"app.whatsNew.changed1" = "DragonKit 4.6.0으로 빌드했습니다.";
+"app.whatsNew.summary" = "나만의 연상 구절을 추가할 수 있고, 글자마다 연상 후보가 더 많아졌습니다.";
+"app.whatsNew.added1" = "'나의 연상 구절'이 추가되었습니다. 텍스트 파일에 한 줄에 구절 하나씩(예: 雪糕) 쓰면 연상 후보 맨 앞에 표시됩니다(자주 고르는 내장 구절이 그보다 앞에 올 수도 있습니다). 설정의 '일반'에서 '파일 열기', 'Finder에서 보기', '다시 불러오기'를 사용할 수 있습니다. 파일 위치는 ~/Library/Application Support/YahooKeyKey2/我的聯想詞.txt입니다. '내 구절만 사용'을 켜면 내 구절만 표시됩니다.";
+"app.whatsNew.changed1" = "연상 후보가 글자당 최대 20개에서 60개로 늘어 亞裔, 西醫 같은 단어도 표시됩니다.";
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "입력 소스에서 Yahoo! KeyKey 2의 입력 방식 사용 중지";

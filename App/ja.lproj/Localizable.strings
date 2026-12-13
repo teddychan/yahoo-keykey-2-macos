@@ -66,10 +66,9 @@
 "keykey.general.installSignatureUnreadable" = "Yahoo! KeyKey 2 は自身の署名を確認できませんでした。最新のリリースから再インストールして、もう一度お試しください。";
 
 /* What's New pane */
-"app.whatsNew.summary" = "Caps Lock で中国語と英語を切り替えられるようになり、臨時英數に専用の設定ができました。";
-"app.whatsNew.added1" = "設定で「Caps Lock（中／英）キーで中国語と英語を切り替える」をオンにすると、Caps Lock のランプが点灯している間は英語を入力し、消灯すると中国語に戻ります。大文字は Shift を押しながら入力します。初期設定はオフです。";
-"app.whatsNew.added2" = "臨時英數に専用の設定「Shift + 英字で小文字の英字を入力（臨時英數）」ができました。初期設定はオンなので、動作は変わりません。オフにすると、Shift + 英字はほかの App と同じく大文字を入力します。";
-"app.whatsNew.changed1" = "DragonKit 4.6.0 でビルドしました。";
+"app.whatsNew.summary" = "自分の連想語を追加できるようになり、1 文字あたりの連想候補も増えました。";
+"app.whatsNew.added1" = "「自分の連想語」を追加しました。テキストファイルに 1 行に 1 語句（例：「雪糕」）を書くと、連想候補の先頭に表示されます（よく選ぶ内蔵の語句がその上に来ることもあります）。設定の「一般」で「ファイルを開く」「Finder に表示」「再読み込み」を使えます。ファイルの場所は ~/Library/Application Support/YahooKeyKey2/我的聯想詞.txt です。「自分の語句だけを使う」をオンにすると、自分の語句だけが表示されます。";
+"app.whatsNew.changed1" = "連想候補が 1 文字あたり最大 20 個から 60 個に増え、「亞裔」「西醫」なども表示されるようになりました。";
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "入力ソースから Yahoo! KeyKey 2 の入力方式を無効にする";

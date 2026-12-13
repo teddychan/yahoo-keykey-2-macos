@@ -2,16 +2,16 @@
 
 A plain-language list of changes in each version, newest first.
 
-## Unreleased
+## 2.22.0
 
 - 聯想 offers more phrases after each character: up to 60 instead of 20, so words such as 亞裔 and
   西醫 now appear in the list.
 - Added 我的聯想詞, a plain text file of your own 聯想 phrases, one per line. Your phrases come first
-  in the 聯想 list (a built-in phrase you pick often can still move above them while candidates
-  learn). With 只用我的詞語 on, KeyKey offers only your phrases, or the built-in list when the file
-  has none. The file lives at
-  ~/Library/Application Support/YahooKeyKey2/我的聯想詞.txt. Open it, show it in Finder or reload it
-  from 設定… ▸ 一般, under 聯想字詞 (#188).
+  in the 聯想 list, though a built-in phrase you pick often can still move above them as KeyKey
+  learns your choices. Turn on 只用我的詞語 to see only your phrases; while the file has none, KeyKey
+  keeps using the built-in list. The file lives at
+  ~/Library/Application Support/YahooKeyKey2/我的聯想詞.txt. In 設定… ▸ 一般, under 聯想字詞,
+  開啟檔案 opens it, 在 Finder 中顯示 shows it in Finder, and 重新載入 picks up your edits (#188).
 
 ## 2.21.0
 

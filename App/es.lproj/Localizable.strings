@@ -66,10 +66,9 @@
 "keykey.general.installSignatureUnreadable" = "Yahoo! KeyKey 2 no ha podido comprobar su propia firma. Vuelve a instalarlo desde la última versión e inténtalo de nuevo.";
 
 /* What's New pane */
-"app.whatsNew.summary" = "Bloq Mayús puede cambiar entre chino e inglés, y 臨時英數 tiene su propio ajuste.";
-"app.whatsNew.added1" = "Activa «Bloq Mayús (la tecla 中/英) cambia entre chino e inglés» en los ajustes: con la luz de Bloq Mayús encendida escribes en inglés; al apagarla vuelves al chino. Mantén pulsada Mayús para escribir una mayúscula. Viene desactivado.";
-"app.whatsNew.added2" = "臨時英數 tiene ahora su propio ajuste, «Mayús + una letra escribe una letra inglesa en minúscula (臨時英數)». Viene activado, así que nada cambia. Si lo desactivas, Mayús + una letra escribe una mayúscula, como en otras apps.";
-"app.whatsNew.changed1" = "Compilado con DragonKit 4.6.0.";
+"app.whatsNew.summary" = "Puedes añadir tus propias frases asociadas (聯想), y ahora aparecen más tras cada carácter.";
+"app.whatsNew.added1" = "Mis frases asociadas: escribe tus propias frases de 聯想 en un archivo de texto, una por línea, por ejemplo 雪糕. Aparecen primero en la lista de 聯想, aunque una frase integrada que eliges a menudo puede quedar por encima. En Ajustes ▸ General tienes Abrir archivo, Mostrar en el Finder y Volver a cargar; el archivo está en ~/Library/Application Support/YahooKeyKey2/我的聯想詞.txt. Activa «Usar solo mis frases» para ver solo las tuyas.";
+"app.whatsNew.changed1" = "聯想 ofrece ahora hasta 60 frases por carácter en lugar de 20, así que aparecen palabras como 亞裔 y 西醫.";
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "Desactivar los métodos de entrada de Yahoo! KeyKey 2 en Fuentes de entrada";

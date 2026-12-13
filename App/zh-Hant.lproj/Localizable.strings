@@ -66,10 +66,9 @@
 "keykey.general.installSignatureUnreadable" = "Yahoo! KeyKey 2 無法確認自己的簽署。請從最新版本重新安裝後再試一次。";
 
 /* What's New pane */
-"app.whatsNew.summary" = "Caps Lock 可切換中英文，臨時英數也有了自己的設定。";
-"app.whatsNew.added1" = "在設定中開啟「以 Caps Lock（中／英）鍵切換中英文」後，Caps Lock 亮燈時輸入英文，熄燈時回到中文；輸入大寫字母要按住 Shift。預設為關閉。";
-"app.whatsNew.added2" = "臨時英數有了自己的設定「Shift + 字母輸入小寫英文（臨時英數）」，預設開啟，用法不變。關閉後，Shift + 字母會輸入大寫字母，與其他 App 相同。";
-"app.whatsNew.changed1" = "改用 DragonKit 4.6.0 建置。";
+"app.whatsNew.summary" = "可以加入自己的聯想詞，每個字的聯想詞也更多了。";
+"app.whatsNew.added1" = "新增「我的聯想詞」：在文字檔中每行寫一個詞語（例如「雪糕」），這些詞語會排在聯想清單最前面（常選的內建詞語仍可能排得更前）。在設定 ▸ 一般 中可以「開啟檔案」「在 Finder 中顯示」和「重新載入」；檔案位於 ~/Library/Application Support/YahooKeyKey2/我的聯想詞.txt。開啟「只用我的詞語」後只列出你的詞語。";
+"app.whatsNew.changed1" = "每個字的聯想詞由最多 20 個增加到 60 個，亞裔、西醫 等詞語現在也會出現。";
 
 /* Uninstall pane checklist */
 "keykey.uninstall.item.inputSources" = "從輸入來源中停用 Yahoo! KeyKey 2 的輸入方式";
