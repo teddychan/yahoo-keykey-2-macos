@@ -12,7 +12,7 @@ method, and each one gets a version entry of its own when it ships.
   聯想字詞. The built-in 聯想 list also keeps 60 phrases per character instead of 20, so 亞裔 and 西醫 can
   be reached.
 
-## 2.20.3
+## 2.21.0
 
 - Added an optional setting, 以 Caps Lock（中／英）鍵切換中英文, under 設定… ▸ 一般 ▸ 輸入. With it
   on, Caps Lock switches between English and Chinese, as in the original Yahoo! KeyKey for Mac:
