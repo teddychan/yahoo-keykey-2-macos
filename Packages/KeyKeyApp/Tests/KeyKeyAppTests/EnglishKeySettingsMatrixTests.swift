@@ -2,13 +2,16 @@ import XCTest
 import AppKit
 @testable import KeyKeyApp
 
-// docs/shift-and-caps-lock.md's tables, row by row, as the two 2.21.0 settings combine:
-// 臨時英數 (quickEnglishEnabled) and the Caps Lock switch (capsLockSwitchEnabled), with the light
-// on and off. CapsLockSwitchRoutingTests and QuickEnglishRoutingTests pin each rule alone; this
-// pins what a key does with both settings in every combination, which the 2.21.0 QA run checked
-// on screen with kk-verify. `decide` asks the rules in the order InputController.handle() does
-// (the Caps Lock switch, then the ⌘/⌃ guard, then 臨時英數); that order itself is the
-// formal-verify-yahoo-keykey-2-key-routing skill's to check.
+// docs/shift-and-caps-lock.md's tables at the routing layer: for each combination of the two
+// 2.21.0 settings, 臨時英數 (quickEnglishEnabled) and the Caps Lock switch (capsLockSwitchEnabled),
+// with the light on and off, which rule claims a key and what it answers. CapsLockSwitchRoutingTests
+// and QuickEnglishRoutingTests pin each rule alone. `decide` asks the rules in the order
+// InputController.handle() does (the Caps Lock switch, then the ⌘/⌃ guard, then 臨時英數); that
+// order itself is the formal-verify-yahoo-keykey-2-key-routing skill's to check.
+//
+// Out of scope: what an engine does with a key both rules pass on (`.chinese`, including the
+// doc's starred rows where the app types a capital), and what "finish" commits, which
+// FinishOnScreenTests covers per input method.
 final class EnglishKeySettingsMatrixTests: XCTestCase {
     /// What happens to a key, before the engines see it.
     private enum Outcome: Equatable {
@@ -60,7 +63,7 @@ final class EnglishKeySettingsMatrixTests: XCTestCase {
 
     // MARK: Letters (the doc's first table)
 
-    func testTheLettersTableRowByRow() {
+    func testTheLettersTableRowByRowAtTheRoutingLayer() {
         // (light, 臨時英數, Caps Lock switch) → (`a`, Shift + `a`). A starred row's capital comes
         // from the app: KeyKey routes the key on as before (`chinese` here).
         let rows: [(light: Bool, quick: Bool, caps: Bool, a: Outcome, shiftA: Outcome)] = [
@@ -116,6 +119,8 @@ final class EnglishKeySettingsMatrixTests: XCTestCase {
                                "\(k.name), light off, 臨時英數 \(quick)")
                 XCTAssertEqual(decide(k.on, capsSwitch: false, quickEnglish: quick), .chinese,
                                "\(k.name), switch off, 臨時英數 \(quick)")
+                XCTAssertEqual(decide(k.off, capsSwitch: false, quickEnglish: quick), .chinese,
+                               "\(k.name), switch and light off, 臨時英數 \(quick)")
             }
         }
     }

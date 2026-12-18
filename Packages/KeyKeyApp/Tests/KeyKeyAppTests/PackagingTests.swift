@@ -24,15 +24,26 @@ final class PackagingTests: XCTestCase {
         try String(contentsOf: try repoRoot().appendingPathComponent(rel), encoding: .utf8)
     }
 
+    /// The file without its comment lines (`#` in shell, `//` in Swift), so a command or a value
+    /// that only survives in a comment does not count.
+    private func code(_ rel: String) throws -> String {
+        try text(rel).split(separator: "\n", omittingEmptySubsequences: false)
+            .filter { line in
+                let trimmed = line.trimmingCharacters(in: .whitespaces)
+                return !trimmed.hasPrefix("#") && !trimmed.hasPrefix("//")
+            }
+            .joined(separator: "\n")
+    }
+
     private func infoPlist() throws -> [String: Any] {
         let data = try Data(contentsOf: try repoRoot().appendingPathComponent("App/Info.plist"))
         return try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
     }
 
-    /// The one value `NAME="value"` (or `let NAME = "value"`) assigns in a source file.
+    /// The value `NAME="value"` (or `let NAME = "value"`) assigns on a line that is not a comment.
     private func assigned(_ name: String, in rel: String) throws -> String {
         let pattern = "\(name)\\s*=\\s*\"([^\"]+)\""
-        let source = try text(rel)
+        let source = try code(rel)
         let regex = try NSRegularExpression(pattern: pattern, options: .anchorsMatchLines)
         let match = try XCTUnwrap(regex.firstMatch(in: source, range: NSRange(source.startIndex..., in: source)),
                                   "\(name) in \(rel)")
@@ -54,7 +65,7 @@ final class PackagingTests: XCTestCase {
         // The other copies AGENTS.md lists, which must change together.
         XCTAssertEqual(try assigned("RELEASE_BUNDLE_ID", in: "tools/build-debug.sh"), Self.releaseID)
         XCTAssertEqual(try assigned("releaseBundleID", in: "App/AppMenuController.swift"), Self.releaseID)
-        XCTAssertTrue(try text("App/SettingsModel.swift").contains("?? \"\(Self.releaseID)\""))
+        XCTAssertTrue(try code("App/SettingsModel.swift").contains("?? \"\(Self.releaseID)\""))
     }
 
     func testTheFourModesAreListedInOrderAndNamedInEveryLanguage() throws {
@@ -107,10 +118,10 @@ final class PackagingTests: XCTestCase {
         XCTAssertTrue(tag.hasPrefix("v"), tag)
         let kit = String(tag.dropFirst())
         for manifest in ["Package.swift", "Packages/KeyKeyApp/Package.swift"] {
-            XCTAssertTrue(try text(manifest).contains("dragon-kit\", exact: \"\(kit)\""), "\(manifest) pins \(kit)")
+            XCTAssertTrue(try code(manifest).contains("dragon-kit\", exact: \"\(kit)\""), "\(manifest) pins \(kit)")
         }
         let sparkle = try assigned("SPARKLE_VERSION", in: "tools/fetch-sparkle.sh")
-        XCTAssertTrue(try text("Package.swift").contains("Sparkle\", exact: \"\(sparkle)\""), "Sparkle \(sparkle)")
+        XCTAssertTrue(try code("Package.swift").contains("Sparkle\", exact: \"\(sparkle)\""), "Sparkle \(sparkle)")
     }
 
     // MARK: Updates
@@ -131,7 +142,9 @@ final class PackagingTests: XCTestCase {
     func testTheDebugBuildIsASeparateInputMethodThatSaysDebug() throws {
         XCTAssertEqual(try assigned("DEBUG_BUNDLE_ID", in: "tools/build-debug.sh"), "${RELEASE_BUNDLE_ID}.debug")
         XCTAssertEqual(try assigned("APP_BUNDLE_NAME", in: "tools/build-debug.sh"), "Yahoo KeyKey 2 Debug")
-        let script = try text("tools/build-debug.sh")
+        // These read the script's commands, not its effect: running it needs the signing
+        // certificate and a build, which the smoke list's kk-build and doctor cover.
+        let script = try code("tools/build-debug.sh")
         // Every release id becomes the .debug id, in the plist and in each .lproj.
         XCTAssertTrue(script.contains(#"sed -i '' "s|${RELEASE_BUNDLE_ID}|${DEBUG_BUNDLE_ID}|g" "$PLIST""#))
         XCTAssertTrue(script.contains(#"sed -i '' "s|${RELEASE_BUNDLE_ID}|${DEBUG_BUNDLE_ID}|g" "$sf""#))
@@ -143,7 +156,9 @@ final class PackagingTests: XCTestCase {
         XCTAssertTrue(script.contains("plutil -replace SUEnableAutomaticChecks -bool false"))
         XCTAssertTrue(script.contains("Delete :SUFeedURL"))
         // Signed with the shared ClipMenu Dev certificate, never ad hoc (AGENTS.md).
-        XCTAssertTrue(script.contains("ClipMenu Dev"))
+        XCTAssertEqual(try assigned("SIGN_NAME", in: "tools/build-debug.sh"), "ClipMenu Dev")
+        XCTAssertEqual(try assigned("SIGN_SHA1", in: "tools/build-debug.sh"),
+                       "975B9679A2F7EB512FE55179AEDC160C2008BA8D")
         XCTAssertTrue(script.contains(#"codesign --force -s "$SIGN_SHA1" "$APP""#))
         XCTAssertFalse(script.contains("-s -"), "ad-hoc signing")
     }
