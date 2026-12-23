@@ -16,6 +16,8 @@ jobs:
   test:
     # macOS 26 image: same runner the release build targets (macOS 26 SDK, Swift 6.2).
     runs-on: macos-26
+    # A normal run takes about 3 minutes; stop a hung one before it blocks the queue.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
