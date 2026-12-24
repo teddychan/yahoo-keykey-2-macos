@@ -2,8 +2,8 @@ import XCTest
 @testable import KeyKeyEngine
 
 // Adaptive ordering (issue #130) against the REAL bundled tables and language model, so the
-// behaviour is pinned on the data users actually type against rather than on fixtures. Skips
-// when the resources are absent — `Resources/data.txt` is generated, not committed.
+// behaviour is pinned on the data users actually type against rather than on fixtures. The
+// resources are committed, so a missing one fails these tests rather than skipping them.
 final class RealAdaptiveOrderingTests: XCTestCase {
     private func url(_ rel: String) -> URL? {
         var dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
@@ -24,11 +24,9 @@ final class RealAdaptiveOrderingTests: XCTestCase {
     }
 
     private func load() throws -> Fixtures {
-        guard let cangjieURL = url("Resources/cangjie.txt"),
-              let yahooURL = url("Resources/cangjie-yahoo.txt"),
-              let dataURL = url("Resources/data.txt") else {
-            throw XCTSkip("Resources/cangjie.txt, cangjie-yahoo.txt or data.txt not present")
-        }
+        let cangjieURL = try XCTUnwrap(url("Resources/cangjie.txt"), "Resources/cangjie.txt missing")
+        let yahooURL = try XCTUnwrap(url("Resources/cangjie-yahoo.txt"), "Resources/cangjie-yahoo.txt missing")
+        let dataURL = try XCTUnwrap(url("Resources/data.txt"), "Resources/data.txt missing")
         let cangjie = try CangjieTable(contentsOf: cangjieURL)
         let text = try String(contentsOf: dataURL, encoding: .utf8)
         let lines = text.split(separator: "\n", omittingEmptySubsequences: true)
@@ -194,9 +192,7 @@ final class RealAdaptiveOrderingTests: XCTestCase {
     // character 亞裔 (rank 27) and 西醫 (rank 28) are cut at load; the app's limit of 60 keeps
     // them. 意大利 is not in the model at all (Taiwan writes 義大利), so only a user file brings it.
     func testRealSixtyPerCharacterReachesTheReportersPhrases() throws {
-        guard let dataURL = url("Resources/data.txt") else {
-            throw XCTSkip("Resources/data.txt not present")
-        }
+        let dataURL = try XCTUnwrap(url("Resources/data.txt"), "Resources/data.txt missing")
         let text = try String(contentsOf: dataURL, encoding: .utf8)
         let lines = text.split(separator: "\n", omittingEmptySubsequences: true)
         let twenty = AssociatedPhrases(lines: lines)

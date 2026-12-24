@@ -47,8 +47,8 @@ TARGET="arm64-apple-macosx26.0"
 # at -Onone so the debugger is usable (and so assert/precondition survive into the build tested).
 OPT="-O"
 
-# Optional: regenerate the bundled LM (Resources/data.txt) first. A clean checkout omits
-# data.txt by design; pass --build-lm to generate it via tools/build-lm.sh before building.
+# Optional: regenerate the bundled LM (Resources/data.txt) first. The file is committed, so this is
+# only needed to rebuild it from the pinned upstream; tools/build-lm.sh fails if the result differs.
 if [[ "${1:-}" == "--build-lm" ]]; then
   echo "==> Building language model (data.txt)"
   /bin/bash "$ROOT/tools/build-lm.sh"
@@ -160,7 +160,7 @@ plutil -lint "$APP/Contents/Info.plist"
 
 echo "==> Copying bundled LM (data.txt)"
 if [ ! -f "$ROOT/Resources/data.txt" ]; then
-  echo "ERROR: Resources/data.txt missing; run tools/build-lm.sh first" >&2
+  echo "ERROR: Resources/data.txt missing; restore it with: git checkout -- Resources/data.txt" >&2
   exit 1
 fi
 cp "$ROOT/Resources/data.txt" "$APP/Contents/Resources/data.txt"

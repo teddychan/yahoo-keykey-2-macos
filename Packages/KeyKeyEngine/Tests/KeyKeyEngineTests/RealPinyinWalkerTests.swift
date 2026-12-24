@@ -13,10 +13,8 @@ final class RealPinyinWalkerTests: XCTestCase {
     }
 
     func testKnownPhrasesResolve() throws {
-        guard let dataURL = url("Resources/data.txt"),
-              let mapURL = url("Resources/pinyin-zhuyin.txt") else {
-            throw XCTSkip("data.txt / pinyin-zhuyin.txt not present")
-        }
+        let dataURL = try XCTUnwrap(url("Resources/data.txt"), "Resources/data.txt missing")
+        let mapURL = try XCTUnwrap(url("Resources/pinyin-zhuyin.txt"), "Resources/pinyin-zhuyin.txt missing")
         let table = try PinyinSyllableTable(contentsOf: mapURL)
         let index = try TonelessLanguageModelIndex(contentsOf: dataURL)
         let engine = PinyinEngine(syllableTable: table, index: index)

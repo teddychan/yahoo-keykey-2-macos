@@ -67,7 +67,7 @@ if ! grep -qxF "        .package(url: \"https://github.com/sparkle-project/Spark
 fi
 
 if [[ ! -f Resources/data.txt ]]; then
-  echo "error: Resources/data.txt is missing (gitignored); copy it from another checkout or run tools/build-lm.sh" >&2
+  echo "error: Resources/data.txt is missing; restore it with: git checkout -- Resources/data.txt" >&2
   exit 1
 fi
 

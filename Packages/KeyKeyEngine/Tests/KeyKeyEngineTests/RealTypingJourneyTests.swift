@@ -7,8 +7,7 @@ import XCTest
 // runs typed each code and picked with 1 or Space, so the first candidate is what a typist gets.
 // What still needs the screen is that the keys reach the IME and the panel draws.
 //
-// Skips when the resources are absent: `Resources/data.txt` is generated, not committed, so CI
-// skips the tests that need it, as RealAdaptiveOrderingTests does.
+// The resources are committed, so a missing one fails these tests rather than skipping them.
 final class RealTypingJourneyTests: XCTestCase {
     private func url(_ rel: String) -> URL? {
         var dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
@@ -27,10 +26,8 @@ final class RealTypingJourneyTests: XCTestCase {
     }
 
     private func load() throws -> Real {
-        guard let cangjieURL = url("Resources/cangjie.txt"),
-              let dataURL = url("Resources/data.txt") else {
-            throw XCTSkip("Resources/cangjie.txt or data.txt not present")
-        }
+        let cangjieURL = try XCTUnwrap(url("Resources/cangjie.txt"), "Resources/cangjie.txt missing")
+        let dataURL = try XCTUnwrap(url("Resources/data.txt"), "Resources/data.txt missing")
         let lines = try String(contentsOf: dataURL, encoding: .utf8)
             .split(separator: "\n", omittingEmptySubsequences: true)
         // 60 per character is what the app loads (UserPhraseFile.builtInPhrasesPerCharacter,

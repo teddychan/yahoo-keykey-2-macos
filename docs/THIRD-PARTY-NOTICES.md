@@ -20,7 +20,9 @@ endorsed by, Yahoo. See `CREDITS.md`.
 MIT License. Copyright (c) 2011-2026 Mengjuei Hsieh, Lukhnos Liu, et al.
 https://github.com/openvanilla/McBopomofo
 
-The bundled `Resources/data.txt` is built from McBopomofo's data sources.
+The bundled `Resources/data.txt` is built from McBopomofo's data sources. See
+`Resources/MCBOPOMOFO-DATA-LICENSE.txt` for the pinned revision, how to rebuild
+it, and the full MIT and libtabe license texts.
 
 The 許氏 (Hsu) key-reading rules in
 `Packages/KeyKeyEngine/Sources/KeyKeyEngine/ZhuyinHsuLayout.swift` are ported from
@@ -54,7 +56,8 @@ OTHER DEALINGS IN THE SOFTWARE.
 ### libtabe / TaBE
 McBopomofo's phrase data (`BPMFMappings.txt`) is derived from libtabe's `tsi.src`
 (BSD-style license; TaBE project, Pai-Hsiang Hsiao et al.). This attribution is
-preserved per that license.
+preserved per that license, which is reproduced in full in
+`Resources/MCBOPOMOFO-DATA-LICENSE.txt`.
 
 ## OpenCC (Traditional <-> Simplified conversion data)
 Apache License 2.0. Copyright (c) 2010-2026 Carbo Kuo (BYVoid) and contributors.

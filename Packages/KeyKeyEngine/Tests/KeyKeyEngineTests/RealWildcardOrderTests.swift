@@ -3,7 +3,7 @@ import XCTest
 
 // Wildcard lists against the REAL bundled tables and language model, built the way the app builds
 // its engines. In 三代, 廿*木 used to list its 93 candidates in code order, which put 藥 on page 8.
-// Skips when the resources are absent — `Resources/data.txt` is generated, not committed.
+// The resources are committed, so a missing one fails these tests rather than skipping them.
 final class RealWildcardOrderTests: XCTestCase {
     private struct Fixtures {
         let yahoo: CangjieTable
@@ -22,11 +22,9 @@ final class RealWildcardOrderTests: XCTestCase {
     }
 
     private func load() throws -> Fixtures {
-        guard let yahooURL = url("Resources/cangjie-yahoo.txt"),
-              let cangjieURL = url("Resources/cangjie.txt"),
-              let dataURL = url("Resources/data.txt") else {
-            throw XCTSkip("Resources/cangjie-yahoo.txt, cangjie.txt or data.txt not present")
-        }
+        let yahooURL = try XCTUnwrap(url("Resources/cangjie-yahoo.txt"), "Resources/cangjie-yahoo.txt missing")
+        let cangjieURL = try XCTUnwrap(url("Resources/cangjie.txt"), "Resources/cangjie.txt missing")
+        let dataURL = try XCTUnwrap(url("Resources/data.txt"), "Resources/data.txt missing")
         let text = try String(contentsOf: dataURL, encoding: .utf8)
         return Fixtures(yahoo: try CangjieTable(contentsOf: yahooURL),
                         cangjie: try CangjieTable(contentsOf: cangjieURL),

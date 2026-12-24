@@ -2,7 +2,6 @@
 Packages/KeyKeyEngine/.build/
 Packages/KeyKeyApp/.build/
 
-Resources/data.txt
 .lm-build/
 build/
 # Pinned DragonKit checkout (tag: DRAGONKIT_TAG in tools/build-app.sh); recreated by
