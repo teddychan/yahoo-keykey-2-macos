@@ -301,9 +301,7 @@ and 三代), code lookup and wildcard matching, frequency ranking and the adapti
 associated phrases (聯想字詞), 注音 keyboards / syllable building / the ㄅ半 table, 拼音
 segmentation, and 繁 → 簡 conversion. **KeyKeyApp** covers preferences, key-event policy, and
 input-engine conformance across all four modes. CI runs both
-on every push and pull request to `main`.
-
-[![Tests](https://github.com/teddychan/yahoo-keykey-2-macos/actions/workflows/tests.yml/badge.svg)](https://github.com/teddychan/yahoo-keykey-2-macos/actions/workflows/tests.yml)
+on every pull request to `main`.
 
 ```bash
 swift test --package-path Packages/KeyKeyEngine

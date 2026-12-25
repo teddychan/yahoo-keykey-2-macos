@@ -1,11 +1,9 @@
 name: Tests
 
-# Runs the unit-test suites on every PR to main (and pushes to main). Build/release stays in
+# Runs the unit-test suites on every PR to main, or when started by hand. Build/release stays in
 # release.yml — this job never signs, notarizes, or releases anything.
 on:
   pull_request:
-    branches: [main]
-  push:
     branches: [main]
   workflow_dispatch: {}
 
