@@ -16,6 +16,8 @@ jobs:
   test:
     # macOS 26 image: same runner the release build targets (macOS 26 SDK, Swift 6.2).
     runs-on: macos-26
+    # Tests usually take 3 to 4 minutes; limit how long a hung job holds a runner
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
