@@ -163,7 +163,21 @@ if [ ! -f "$ROOT/Resources/data.txt" ]; then
   echo "ERROR: Resources/data.txt missing; restore it with: git checkout -- Resources/data.txt" >&2
   exit 1
 fi
+# Ship only the model tools/build-lm.sh pins; its DATA_SHA256 is the one copy of the hash.
+DATA_SHA256=$(sed -n 's/^DATA_SHA256="\(.*\)"$/\1/p' "$ROOT/tools/build-lm.sh")
+ACTUAL_SHA256=$(shasum -a 256 "$ROOT/Resources/data.txt")
+ACTUAL_SHA256="${ACTUAL_SHA256%% *}"
+if [ "$ACTUAL_SHA256" != "$DATA_SHA256" ]; then
+  echo "ERROR: Resources/data.txt has SHA-256 $ACTUAL_SHA256, expected '$DATA_SHA256' (DATA_SHA256 in tools/build-lm.sh)" >&2
+  exit 1
+fi
 cp "$ROOT/Resources/data.txt" "$APP/Contents/Resources/data.txt"
+# Its MIT and libtabe licenses ask for their texts in every copy, the app included.
+if [ ! -f "$ROOT/Resources/MCBOPOMOFO-DATA-LICENSE.txt" ]; then
+  echo "ERROR: Resources/MCBOPOMOFO-DATA-LICENSE.txt missing" >&2
+  exit 1
+fi
+cp "$ROOT/Resources/MCBOPOMOFO-DATA-LICENSE.txt" "$APP/Contents/Resources/MCBOPOMOFO-DATA-LICENSE.txt"
 
 echo "==> Copying bundled Cangjie table (cangjie.txt)"
 if [ ! -f "$ROOT/Resources/cangjie.txt" ]; then

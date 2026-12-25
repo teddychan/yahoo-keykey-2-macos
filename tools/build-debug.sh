@@ -70,6 +70,14 @@ if [[ ! -f Resources/data.txt ]]; then
   echo "error: Resources/data.txt is missing; restore it with: git checkout -- Resources/data.txt" >&2
   exit 1
 fi
+# Package only the model tools/build-lm.sh pins, as tools/build-app.sh does.
+DATA_SHA256=$(sed -n 's/^DATA_SHA256="\(.*\)"$/\1/p' tools/build-lm.sh)
+ACTUAL_SHA256=$(shasum -a 256 Resources/data.txt)
+ACTUAL_SHA256="${ACTUAL_SHA256%% *}"
+if [[ "$ACTUAL_SHA256" != "$DATA_SHA256" ]]; then
+  echo "error: Resources/data.txt has SHA-256 $ACTUAL_SHA256, expected '$DATA_SHA256' (DATA_SHA256 in tools/build-lm.sh)" >&2
+  exit 1
+fi
 
 # Remove the previous bundle first, so a failed check or compile can never leave an older build in
 # place for an installer to pick up as if it were this one.
@@ -130,7 +138,7 @@ plutil -lint "$APP/Contents/Info.plist"
 
 echo "==> Copying resources"
 # The same files, from the same places, as tools/build-app.sh.
-for f in Resources/data.txt Resources/cangjie.txt Resources/cangjie-yahoo.txt Resources/simplex-yahoo.txt \
+for f in Resources/data.txt Resources/MCBOPOMOFO-DATA-LICENSE.txt Resources/cangjie.txt Resources/cangjie-yahoo.txt Resources/simplex-yahoo.txt \
   Resources/pinyin-zhuyin.txt Resources/zhuyin-yahoo.txt Packages/KeyKeyEngine/Resources/opencc-TSCharacters.txt \
   App/AppIcon.icns App/YahooKeyKey.tiff App/YahooKeyKey@2x.tiff; do
   if [ ! -f "$f" ]; then
